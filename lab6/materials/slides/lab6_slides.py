@@ -21,17 +21,23 @@ A = HERE / "assets"
 W = A / "web"          # pictures from Wikimedia Commons, credits in web/credits.json
 FONT = "TH Sarabun New"
 
-DARK = RGBColor(0x12, 0x35, 0x2B)     # forest
-GREEN = RGBColor(0x2E, 0x9E, 0x6B)
-LIME = RGBColor(0xB8, 0xE0, 0x8C)
-AMBER = RGBColor(0xF2, 0xA5, 0x41)
-GOLD = RGBColor(0xB0, 0x6A, 0x0A)     # amber dark enough for text on white
-INK = RGBColor(0x1F, 0x2A, 0x26)
-MUTED = RGBColor(0x5F, 0x6B, 0x66)
-TINT = RGBColor(0xEA, 0xF4, 0xEF)
+# the camp look (SIITec Hackathon): bright grid paper, ink type, one orange, grey cards with a hairline
+DARK = RGBColor(0x1F, 0x23, 0x28)     # ink: titles and the dark banners
+GREEN = RGBColor(0xE8, 0x65, 0x0A)    # the accent (orange); name kept from the first look
+LIME = GREEN
+AMBER = RGBColor(0xF5, 0x9E, 0x42)    # orange light enough for text on ink
+GOLD = RGBColor(0xC2, 0x41, 0x0C)     # orange dark enough for text on the light grid
+INK = RGBColor(0x1F, 0x23, 0x28)
+MUTED = RGBColor(0x5F, 0x66, 0x70)
+TINT = RGBColor(0xF3, 0xF4, 0xF6)
+LINE = RGBColor(0xD6, 0xD9, 0xDE)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-RED = RGBColor(0xC8, 0x3E, 0x2D)
-BOTTLE, CAN, PAPER = RGBColor(0x3A, 0x7B, 0xD5), RGBColor(0xC8, 0x55, 0x3D), RGBColor(0xA0, 0x7A, 0x4E)
+RED = RGBColor(0xD7, 0x33, 0x3A)
+OKGREEN = RGBColor(0x18, 0x93, 0x5A)
+BLUE = RGBColor(0x1F, 0x7A, 0xD1)
+FEATURE_PANEL = RGBColor(0x1C, 0x4A, 0x3C)
+BOTTLE, CAN, PAPER = BLUE, RGBColor(0xC8, 0x55, 0x3D), RGBColor(0x9A, 0x74, 0x48)
+FEATURE = [False]                     # the slide being built is a title / section slide (brackets, no footer)
 
 prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
@@ -43,9 +49,8 @@ COUNT = [0]
 def new_slide(dark=False, footer=True):
     s = prs.slides.add_slide(BLANK)
     COUNT[0] += 1
-    bg = s.background.fill
-    bg.solid()
-    bg.fore_color.rgb = DARK if dark else WHITE
+    FEATURE[0] = dark
+    s.shapes.add_picture(str(A / ("bg_grid_brackets.png" if dark else "bg_grid.png")), 0, 0, prs.slide_width, prs.slide_height)
     ANIMS[s.slide_id] = []
     if footer and not dark:
         text(s, 0.6, 7.0, 8, 0.35, "Manufacturing Lab 2 · LAB6 สอน AI คัดแยกขยะรีไซเคิล", 14, color=MUTED)
@@ -62,6 +67,8 @@ def anim(s, shape, step):
 def text(s, x, y, w, h, content, size=22, bold=False, color=INK, align=PP_ALIGN.LEFT,
          anchor=MSO_ANCHOR.TOP, step=None, spacing=None):
     """content: str, or list of paragraphs; a paragraph is a str or a list of (text, {bold,color,size})."""
+    if FEATURE[0]:                    # the first look's dark slides, now on the bright grid
+        color = {WHITE: INK, AMBER: GOLD}.get(color, color)
     tb = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = tb.text_frame
     tf.word_wrap = True
@@ -82,7 +89,8 @@ def text(s, x, y, w, h, content, size=22, bold=False, color=INK, align=PP_ALIGN.
             f.name = FONT
             f.size = Pt(o.get("size", size))
             f.bold = o.get("bold", bold)
-            f.color.rgb = o.get("color", color)
+            c = o.get("color", color)
+            f.color.rgb = {WHITE: INK, AMBER: GOLD}.get(c, c) if FEATURE[0] else c
             rpr = r._r.get_or_add_rPr()
             for tag in ("a:cs", "a:ea"):
                 el = rpr.find(qn(tag))
@@ -92,8 +100,12 @@ def text(s, x, y, w, h, content, size=22, bold=False, color=INK, align=PP_ALIGN.
     return anim(s, tb, step)
 
 
-def box(s, x, y, w, h, fill=TINT, line=None, shape=MSO_SHAPE.ROUNDED_RECTANGLE, step=None, radius=0.08):
+def box(s, x, y, w, h, fill=TINT, line=None, shape=MSO_SHAPE.ROUNDED_RECTANGLE, step=None, radius=0.06):
     sh = s.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
+    if fill == FEATURE_PANEL:
+        fill = WHITE
+    if fill in (TINT, WHITE) and line is None and shape != MSO_SHAPE.OVAL:
+        line = LINE
     if fill is None:
         sh.fill.background()
     else:
@@ -103,7 +115,7 @@ def box(s, x, y, w, h, fill=TINT, line=None, shape=MSO_SHAPE.ROUNDED_RECTANGLE, 
         sh.line.fill.background()
     else:
         sh.line.color.rgb = line
-        sh.line.width = Pt(1.5)
+        sh.line.width = Pt(1)
     sh.shadow.inherit = False
     if shape == MSO_SHAPE.ROUNDED_RECTANGLE:
         sh.adjustments[0] = radius
@@ -187,6 +199,7 @@ def chart_title(ch, t, size=20):
 
 # ====================================================================== 1 title
 s = new_slide(dark=True)
+pic(s, A / "siitec.png", 0.8, 0.75, None, 0.75)
 text(s, 0.8, 1.6, 7.0, 0.5, "Manufacturing Lab 2 · ภาคเรียนที่ 2/2569", 24, color=LIME)
 text(s, 0.8, 2.2, 7.0, 1.9, ["LAB6", "สอน AI คัดแยกขยะรีไซเคิล"], 54, bold=True, color=WHITE)
 text(s, 0.8, 4.4, 6.8, 1.0, "dataset · train / test · epoch กับ loss · augmentation · AI ดูตรงไหน", 24, color=WHITE)
@@ -381,7 +394,7 @@ rows = [("2015", "ResNet · Kaiming He", "ลึก 152 ชั้น ทาย�
         ("2024", "Nobel ฟิสิกส์", "John Hopfield และ Geoffrey Hinton", ("hopfield", "hinton"))]
 for i, (yr, who, what, faces) in enumerate(rows):
     y = 1.4 + i * 1.1
-    bubble(s, 0.7, y, 0.9, yr, fill=AMBER if i == 3 else GREEN, size=19, step=i + 1)
+    bubble(s, 0.7, y, 0.9, yr, fill=GREEN if i == 3 else DARK, size=19, step=i + 1)
     text(s, 1.85, y + 0.17, 3.9, 0.6, who, 26, bold=True, color=DARK, step=i + 1)
     text(s, 5.8, y + 0.2, 6.95 - len(faces) * 0.95, 0.9, what, 21, bold=(i == 3), color=INK, step=i + 1)
     for j, k in enumerate(faces):
@@ -505,7 +518,7 @@ s = new_slide()
 title(s, "กราฟ loss: learning rate ก้าวใหญ่แค่ไหน", "เทรนจริง 3 ครั้งด้วย dataset เดียวกัน 10 epoch ต่างกันแค่ learning rate")
 cd = CategoryChartData()
 cd.categories = [str(i) for i in range(1, 11)]
-series = [("0.01 ก้าวใหญ่ไป", "0.01", RED), ("0.0001 ก้าวเล็กไป", "0.0001", AMBER), ("0.001 พอดี", "0.001", GREEN)]
+series = [("0.01 ก้าวใหญ่ไป", "0.01", RED), ("0.0001 ก้าวเล็กไป", "0.0001", BLUE), ("0.001 พอดี", "0.001", OKGREEN)]
 for nm, k, _ in series:
     cd.add_series(nm, loss[k][0])
 gf = s.shapes.add_chart(XL_CHART_TYPE.LINE_MARKERS, Inches(0.6), Inches(1.75), Inches(7.9), Inches(4.95), cd)
@@ -533,8 +546,8 @@ for ax, t in ((ch.value_axis, "loss"), (ch.category_axis, "epoch")):
     csfont(ax.axis_title.text_frame.paragraphs[0].runs[0].font, 20)
 acc = {k: round(loss[k][1] * 100) for _, k, _ in series}
 txt = [("ก้าวใหญ่ไป", f"0.01: loss กระโดดขึ้นลง test acc แค่ {acc['0.01']}%", RED),
-       ("ก้าวเล็กไป", "0.0001: ลงช้า ๆ ครบ 10 epoch ยังสูงกว่าเส้นเขียว", GOLD),
-       ("พอดี", "0.001: ลงเร็วตั้งแต่ epoch แรก", GREEN)]
+       ("ก้าวเล็กไป", "0.0001: ลงช้า ๆ ครบ 10 epoch ยังสูงกว่าเส้นเขียว", BLUE),
+       ("พอดี", "0.001: ลงเร็วตั้งแต่ epoch แรก", OKGREEN)]
 for i, (k, d, col) in enumerate(txt):
     y = 1.75 + i * 1.7
     box(s, 8.8, y, 3.95, 1.55, fill=TINT, step=i + 2)
@@ -568,7 +581,7 @@ s = new_slide()
 title(s, "ข้อสอบจริง: วิดีโอที่ AI ไม่เคยเห็น", "34 วินาที มีของ 6 ช่วง ช่วงละราว 5 วินาที จากคลิปที่ไม่มีภาพไหนอยู่ใน dataset")
 box(s, 0.6, 1.9, 5.9, 3.0, fill=TINT, step=1)
 text(s, 0.85, 2.0, 5.4, 0.6, "test acc (36 ภาพที่กันไว้)", 26, bold=True, color=DARK, step=1)
-text(s, 0.85, 2.6, 5.4, 1.5, "86–100%", 72, bold=True, color=GREEN, step=1)
+text(s, 0.85, 2.6, 5.4, 1.5, "86–100%", 72, bold=True, color=OKGREEN, step=1)
 box(s, 6.85, 1.9, 5.9, 3.0, fill=TINT, step=2)
 text(s, 7.1, 2.0, 5.4, 0.6, "วิดีโอทดสอบ", 26, bold=True, color=DARK, step=2)
 text(s, 7.1, 2.6, 5.4, 1.5, "71–96%", 72, bold=True, color=RED, step=2)
@@ -584,7 +597,7 @@ notes(s, "ตัวเลขจากการทดลองของผมเ�
 # ====================================================================== 21 grad-cam
 s = new_slide()
 title(s, "AI ดูตรงไหน: Grad-CAM", "สีแดง = ส่วนของภาพที่ทำให้ AI ตอบคำนั้น  ·  สีน้ำเงิน = แทบไม่มีผล")
-pairs = [("12", "paper", "ดูก้อนกระดาษ ถูกที่", GREEN), ("31", "bottle", "ดูขวด ถูกที่", GREEN),
+pairs = [("12", "paper", "ดูก้อนกระดาษ ถูกที่", OKGREEN), ("31", "bottle", "ดูขวด ถูกที่", OKGREEN),
          ("25", "paper", "แดงที่ขอบกล่องกับโต๊ะ", GOLD)]
 for i, (t, ans, why, col) in enumerate(pairs):
     x = 0.6 + i * 4.15
