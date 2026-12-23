@@ -80,14 +80,14 @@ def my_preprocess(image):
 
 def my_augment(image):
     """ใช้ตอนเทรนเท่านั้น: ทำให้ภาพต่างไปเล็กน้อยทุกรอบ AI จะได้ไม่จำภาพ แต่เรียนสิ่งที่สำคัญ
-    ลองเพิ่ม: หมุน (cv2.rotate) · ปรับความสว่าง · เบลอ (cv2.GaussianBlur)"""
+    ลองเพิ่ม: หมุน (cv2.rotate) · ปรับความสว่าง (image * 1.3) · เบลอ (cv2.GaussianBlur)"""
     if np.random.rand() < 0.5:
         image = cv2.flip(image, 1)              # กลับซ้าย-ขวา
     return image
 
 
 def my_decide(probs):
-    """probs = ความน่าจะเป็นของแต่ละคลาส เช่น {"ok": 0.93, "ng": 0.07}  ->  คำตอบที่แสดง
+    """probs = ความน่าจะเป็นของแต่ละคลาส เช่น {"bottle": 0.90, "can": 0.07, "paper": 0.03}  ->  คำตอบที่แสดง
     ตอนนี้ตอบคลาสที่คะแนนสูงสุดเสมอ แม้ไม่มั่นใจ"""
     best = max(probs, key=probs.get)
     return best
@@ -239,7 +239,9 @@ class Trainer:
         threading.Thread(target=self._run, args=(files, classes, fns, cfg, printed), daemon=True).start()
 
     def stop(self):
-        self.stop_flag = True
+        if self.busy and not self.stop_flag:
+            self.stop_flag = True
+            self._set(msg="กำลังหยุด · รอ epoch นี้จบ…")
 
     def _run(self, files, classes, fns, cfg, printed):
         try:
@@ -274,13 +276,24 @@ class Trainer:
                 raise ValueError(f"my_preprocess ต้องคืนภาพสี (สูง x กว้าง x 3) แต่ได้ขนาด {out.shape}")
             return out
 
+        def augment(x):
+            if "my_augment" not in fns:
+                return x
+            out = fns["my_augment"](x.copy())
+            if out is None:
+                raise ValueError("my_augment ไม่ได้ return ภาพ (ลืมบรรทัด return image ?)")
+            out = np.asarray(out)
+            if out.ndim != 3 or out.shape[2] != 3:
+                raise ValueError(f"my_augment ต้องคืนภาพสี (สูง x กว้าง x 3) แต่ได้ขนาด {out.shape}")
+            return out
+
         X_train = [load(f) for f, _ in train]
         X_test = [load(f) for f, _ in test]
         mean = np.array([0.485, 0.456, 0.406], np.float32)
         std = np.array([0.229, 0.224, 0.225], np.float32)
 
         def to_tensor(imgs):
-            a = np.stack([cv2.resize(np.ascontiguousarray(i, np.uint8), (size, size)) for i in imgs]).astype(np.float32) / 255.0
+            a = np.stack([cv2.resize(np.ascontiguousarray(np.clip(i, 0, 255), np.uint8), (size, size)) for i in imgs]).astype(np.float32) / 255.0
             a = (a - mean) / std
             return torch.from_numpy(a).permute(0, 3, 1, 2)
 
@@ -310,9 +323,8 @@ class Trainer:
 
         for ep in range(1, epochs + 1):
             if self.stop_flag:
-                self._set(state="stopped", msg=f"หยุดที่ epoch {ep - 1}")
                 break
-            aug = [np.asarray(fns["my_augment"](x.copy())) if "my_augment" in fns else x for x in X_train]
+            aug = [augment(x) for x in X_train]
             Xa = to_tensor(aug)
             order = torch.randperm(len(Xa))
             net.train()
@@ -335,6 +347,11 @@ class Trainer:
             with self.lock:
                 self.history = self.history + [h]
             self._set(msg=f"เทรน {ep}/{epochs}")
+        if self.stop_flag and not self.history:
+            self._set(state="stopped", msg="หยุดก่อนเรียนจบ epoch แรก · ยังไม่มีโมเดลใหม่")
+            return
+        if self.stop_flag:
+            self._set(msg=f"กำลังหยุด · สอบโมเดลที่ epoch {len(self.history)}…")
         net.eval()
         test_acc, pred = accuracy(Xt, y_test)
         n = len(classes)
@@ -355,10 +372,10 @@ class Trainer:
                     wrong.append((f, classes[t], classes[p], float(pr[p]), _rgb_b64(heat_overlay(x, heat))))
         self.result = {"cm": cm, "classes": list(classes), "wrong": wrong, "n_train": len(train), "n_test": len(test),
                        "test_acc": test_acc}
-        if self.state != "stopped":
-            self._set(state="done", msg="เทรนเสร็จ")
+        if self.stop_flag:
+            self._set(state="stopped", msg=f"หยุดที่ epoch {len(self.history)}")
         else:
-            self._set()
+            self._set(state="done", msg="เทรนเสร็จ")
 
     def predict(self, img):
         """img = what my_preprocess gave -> {class: probability}"""
@@ -474,15 +491,19 @@ def ensure_sample(folder):
     return folder / SAMPLE
 
 
-_CURRENT = None
 
 
 class App:
     def __init__(self, camera=None, folder="."):
-        global _CURRENT
-        if _CURRENT is not None:
-            _CURRENT.close()
-        _CURRENT = self
+        # kept in builtins: a re-run of the cell loads this module afresh, and the old screen must still stop
+        import builtins
+        old = getattr(builtins, "_lab6_current", None)
+        if old is not None:
+            try:
+                old.close()
+            except Exception:
+                pass
+        builtins._lab6_current = self
         self.folder = Path(folder)
         self.data = self.folder / DATA
         self.data.mkdir(exist_ok=True)
@@ -498,6 +519,7 @@ class App:
         self.fns, self.cfg, self.problems, self.printed = {}, {}, [], ui.Printed()
         self.classes, self.class_problems = [], []
         self.answer, self.probs, self.flash, self.flash_t = None, None, "", 0.0
+        self.decide_err = ""
         self.burst_left, self.burst_class, self.burst_next = 0, None, 0.0
         self.deleted = []                         # (path, bytes) for เลิกทำ
         self.trainer = Trainer()
@@ -513,8 +535,8 @@ class App:
         try:
             self.sample = ensure_sample(self.folder)
             self._use_video(self.sample / "test_video.mp4", "วิดีโอทดสอบ")
-            if self.first and not any(self.data.glob("*/*.jpg")):
-                self._copy_sample()               # the first time: the sample pictures are the dataset
+            if not any(self.data.glob("*/*.jpg")):
+                self._copy_sample()               # a new machine: the sample pictures are the dataset again
         except Exception as e:
             self.cam_msg = f"โหลดภาพตัวอย่างไม่ได้: {e}"
         model = self.data / "model.pt"
@@ -592,7 +614,7 @@ class App:
         self.printed = printed
         self._autosave()
         self._panels(force=True)
-        return True
+        return "my_preprocess" in self.fns
 
     def _classes_changed(self, *_):
         names, problems = parse_classes(self.classes_area.value)
@@ -719,8 +741,10 @@ class App:
                 self.probs = self.trainer.predict(pre)
                 if self.probs and "my_decide" in self.fns:
                     self.answer = self.fns["my_decide"](dict(self.probs))
+                    self.decide_err = ""
                     self.problems = [p for p in self.problems if not p.startswith("my_decide")]
             except Exception as e:
+                self.answer, self.decide_err = None, ui.err_text(e)
                 self._live_error("my_decide", e)
         if time.time() - self.flash_t < 0.25:     # a picture was just taken: a white frame
             cv2.rectangle(drawn, (2, 2), (img.shape[1] - 3, img.shape[0] - 3), (255, 255, 255), 6)
@@ -950,7 +974,8 @@ class App:
         if t.history:
             last = t.history[-1]
             ta = "–" if last["test_acc"] is None else f'{last["test_acc"] * 100:.0f}%'
-            parts.append(f'<div class="k">epoch {last["epoch"]} · loss {last["loss"]:.3f} · train acc '
+            first = f' (epoch 1: {t.history[0]["loss"]:.3f})' if len(t.history) > 1 else ""
+            parts.append(f'<div class="k">epoch {last["epoch"]} · loss {last["loss"]:.3f}{first} · train acc '
                          f'{last["train_acc"] * 100:.0f}% · <b>test acc {ta}</b></div>')
             parts.append(self._chart())
         r = t.result
@@ -970,6 +995,10 @@ class App:
                              f'<div class="wrong">{figs}</div>')
             elif r["n_test"]:
                 parts.append(f'<div class="ok">{ui.ic("circle-check")} ทายภาพที่กันไว้ถูกทุกภาพ</div>')
+        if t.state == "stopped" and not t.busy:
+            parts.insert(0, f'<div class="noteline">{ui.ic("triangle-alert")} {html.escape(t.msg)}</div>')
+        if not parts and t.busy:
+            parts.append(f'<span class="muted">{ui.ic("loader-circle", "spin")} {html.escape(t.msg)}</span>')
         if not parts:
             n = sum(len(v) for v in self._files().values())
             parts.append(f'<span class="muted">มีภาพ {n} ภาพ · เก็บภาพให้ครบทุกคลาส แล้วกด เทรน</span>')
@@ -994,7 +1023,7 @@ class App:
         t = self.trainer
         problems = self.class_problems + self.problems
         err = "".join(f'<div class="errline">{ui.ic("circle-x")} {html.escape(p)}</div>' for p in problems)
-        if self.cam_msg and not self.colab:
+        if self.cam_msg and (not self.colab or self.cam_msg.startswith("โหลดภาพตัวอย่าง")):
             err += f'<div class="noteline">{ui.ic("triangle-alert")} {html.escape(self.cam_msg)}</div>'
         if force or t.version != self._shown_version:
             self._shown_version = t.version
@@ -1013,6 +1042,9 @@ class App:
                 bars = "".join(f'<div><span class="nm">{html.escape(c)}</span><span class="bar"><i style="width:{p * 100:.0f}%"></i></span>'
                                f'<b>{p:.2f}</b></div>' for c, p in sorted(self.probs.items(), key=lambda x: -x[1]))
                 ans = html.escape(str(self.answer)) if self.answer is not None else "–"
+                if self.decide_err:
+                    ans = (f'<span class="err">my_decide ผิด</span></div><div class="errline" style="max-width:260px">'
+                           f'{html.escape(self.decide_err)}')
                 v = (f'<div class="pred"><div><div class="ptitle">AI ตอบ (my_decide)</div><div class="answer">{ans}</div></div>'
                      f'<div class="bars">{bars}</div></div>')
             else:
@@ -1149,6 +1181,7 @@ class App:
         self.stop_button.layout.display = "none"      # only while training
         self.stop_button.on_click(lambda _: self.trainer.stop())
         self.sid_box = W.Text(value=self.sid, placeholder="รหัสนักศึกษา", layout=W.Layout(width="140px"))
+        self.sid_box.observe(lambda _: self._autosave(), "value")
         save = ui.button("บันทึก", icon="ic-save")
         save.on_click(self._save)
         open_box, self.opener = ui.picker("เปิด", ".zip")
