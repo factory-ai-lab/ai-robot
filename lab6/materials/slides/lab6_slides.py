@@ -203,6 +203,8 @@ pic(s, A / "siitec.png", 0.8, 0.75, None, 0.75)
 text(s, 0.8, 1.6, 7.0, 0.5, "Manufacturing Lab 2 · ภาคเรียนที่ 2/2569", 24, color=LIME)
 text(s, 0.8, 2.2, 7.0, 1.9, ["LAB6", "สอน AI คัดแยกขยะรีไซเคิล"], 54, bold=True, color=WHITE)
 text(s, 0.8, 4.4, 6.8, 1.0, "dataset · train / test · epoch กับ loss · augmentation · AI ดูตรงไหน", 24, color=WHITE)
+text(s, 0.8, 5.75, 7.0, 0.5, "ผู้สอน", 20, color=MUTED)
+text(s, 0.8, 6.15, 7.0, 0.6, "ธีรวัฒน์ ทองลอย", 30, bold=True, color=WHITE)
 for i, (c, col) in enumerate((("bottle", BOTTLE), ("can", CAN), ("paper", PAPER))):
     y = 0.9 + i * 1.95
     pic(s, A / f"ds_{c}_0.jpg", 9.3, y, 1.7, 1.7, border=col)
