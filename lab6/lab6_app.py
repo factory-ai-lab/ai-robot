@@ -39,7 +39,7 @@ except ImportError:                                                  # Colab: th
     import lab_io as lio
 
 LAB = "lab6"
-TITLE = ("Manufacturing Lab 2", "LAB6 สร้าง dataset และเทรน AI")
+TITLE = ("Manufacturing Lab 2", "LAB6 สอน AI คัดแยกขยะรีไซเคิล")
 DATA = "lab6_data"                    # the dataset: lab6_data/<class>/<n>.jpg beside the notebook
 AUTOSAVE = "lab6_autosave.json"
 BROWSER_KEY = "manulab2_lab6_v2"      # classes.txt + script.py kept in the browser too (Colab hands out new machines)
