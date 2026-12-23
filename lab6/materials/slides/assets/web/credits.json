@@ -1,0 +1,135 @@
+{
+ "pascal": {
+  "file": "pascal.jpg",
+  "title": "Blaise Pascal Versailles, circa 1690.JPG",
+  "licence": "Public domain",
+  "author": "copy after François II Quesnel",
+  "source": "https://commons.wikimedia.org/wiki/File:Blaise_Pascal_Versailles,_circa_1690.JPG"
+ },
+ "pascaline": {
+  "file": "pascaline.jpg",
+  "title": "Pascaline-CnAM 823-1-IMG 1506-black.jpg",
+  "licence": "CC BY-SA 3.0 fr",
+  "author": "Rama",
+  "source": "https://commons.wikimedia.org/wiki/File:Pascaline-CnAM_823-1-IMG_1506-black.jpg"
+ },
+ "leibniz": {
+  "file": "leibniz.jpg",
+  "title": "Christoph Bernhard Francke - Bildnis des Philosophen Leibniz (ca. 1695).jpg",
+  "licence": "Public domain",
+  "author": "Christoph Bernhard Francke",
+  "source": "https://commons.wikimedia.org/wiki/File:Christoph_Bernhard_Francke_-_Bildnis_des_Philosophen_Leibniz_(ca._1695).jpg"
+ },
+ "babbage": {
+  "file": "babbage.jpg",
+  "title": "Charles Babbage by Antoine Claudet c1847-51-crop.jpg",
+  "licence": "Public domain",
+  "author": "Antoine Claudet",
+  "source": "https://commons.wikimedia.org/wiki/File:Charles_Babbage_by_Antoine_Claudet_c1847-51-crop.jpg"
+ },
+ "engine": {
+  "file": "engine.jpg",
+  "title": "Babbages Analytical Engine, 1834-1871. (9660574685).jpg",
+  "licence": "CC BY-SA 2.0",
+  "author": "photo from Flickr (9660574685), uploaded by Mrjohncummings",
+  "source": "https://commons.wikimedia.org/wiki/File:Babbages_Analytical_Engine,_1834-1871._(9660574685).jpg"
+ },
+ "lovelace": {
+  "file": "lovelace.jpg",
+  "title": "Ada Lovelace daguerreotype by Antoine Claudet 1843 - cropped.png",
+  "licence": "Public domain",
+  "author": "Antoine Claudet",
+  "source": "https://commons.wikimedia.org/wiki/File:Ada_Lovelace_daguerreotype_by_Antoine_Claudet_1843_-_cropped.png"
+ },
+ "boole": {
+  "file": "boole.jpg",
+  "title": "Portrait of George Boole.png",
+  "licence": "Public domain",
+  "author": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Portrait_of_George_Boole.png"
+ },
+ "turing": {
+  "file": "turing.jpg",
+  "title": "Alan turing header.jpg",
+  "licence": "Public domain",
+  "author": "Elliott & Fry",
+  "source": "https://commons.wikimedia.org/wiki/File:Alan_turing_header.jpg"
+ },
+ "shannon": {
+  "file": "shannon.jpg",
+  "title": "C.E. Shannon. Tekniska museet 43069 (2x3 crop).jpg",
+  "licence": "Public domain",
+  "author": "Unknown photographer, Bell Telephone Laboratories",
+  "source": "https://commons.wikimedia.org/wiki/File:C.E._Shannon._Tekniska_museet_43069_(2x3_crop).jpg"
+ },
+ "neumann": {
+  "file": "neumann.jpg",
+  "title": "JohnvonNeumann-LosAlamos.gif",
+  "licence": "Attribution",
+  "author": "LANL",
+  "source": "https://commons.wikimedia.org/wiki/File:JohnvonNeumann-LosAlamos.gif"
+ },
+ "rosenblatt": {
+  "file": "rosenblatt.jpg",
+  "title": "Frank Rosenblatt.jpg",
+  "licence": "CC BY-SA 4.0",
+  "author": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Frank_Rosenblatt.jpg"
+ },
+ "minsky": {
+  "file": "minsky.jpg",
+  "title": "Marvin Minsky at OLPCb (3x4 cropped).jpg",
+  "licence": "CC BY 3.0",
+  "author": "Sethwoodworth (English Wikipedia)",
+  "source": "https://commons.wikimedia.org/wiki/File:Marvin_Minsky_at_OLPCb_(3x4_cropped).jpg"
+ },
+ "papert": {
+  "file": "papert.jpg",
+  "title": "Seymour Papert.jpg",
+  "licence": "CC BY-SA 3.0",
+  "author": "Matematicamente.it",
+  "source": "https://commons.wikimedia.org/wiki/File:Seymour_Papert.jpg"
+ },
+ "rumelhart": {
+  "file": "rumelhart.jpg",
+  "title": "DavidRumelhart-IJCNNseattle1991-07-08.jpg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Rolf Kickuth",
+  "source": "https://commons.wikimedia.org/wiki/File:DavidRumelhart-IJCNNseattle1991-07-08.jpg"
+ },
+ "lecun": {
+  "file": "lecun.jpg",
+  "title": "Yann LeCun - 2018 (cropped).jpg",
+  "licence": "CC BY-SA 2.0",
+  "author": "Jérémy Barande",
+  "source": "https://commons.wikimedia.org/wiki/File:Yann_LeCun_-_2018_(cropped).jpg"
+ },
+ "feifei": {
+  "file": "feifei.jpg",
+  "title": "Fei-Fei Li at AI for Good 2017.jpg",
+  "licence": "CC BY 2.0",
+  "author": "ITU Pictures",
+  "source": "https://commons.wikimedia.org/wiki/File:Fei-Fei_Li_at_AI_for_Good_2017.jpg"
+ },
+ "hinton": {
+  "file": "hinton.jpg",
+  "title": "Geoffrey Hinton in 2026.jpg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Cmichel67",
+  "source": "https://commons.wikimedia.org/wiki/File:Geoffrey_Hinton_in_2026.jpg"
+ },
+ "hopfield": {
+  "file": "hopfield.jpg",
+  "title": "John J. Hopfield delivering his lecture at the 2024 Nobel Prize Lectures in Stockholm.jpg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Jay Dixit",
+  "source": "https://commons.wikimedia.org/wiki/File:John_J._Hopfield_delivering_his_lecture_at_the_2024_Nobel_Prize_Lectures_in_Stockholm.jpg"
+ },
+ "bengio": {
+  "file": "bengio.jpg",
+  "title": "ICLR 2025 - Yoshua Bengio 02.jpg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Xuthoria",
+  "source": "https://commons.wikimedia.org/wiki/File:ICLR_2025_-_Yoshua_Bengio_02.jpg"
+ }
+}
