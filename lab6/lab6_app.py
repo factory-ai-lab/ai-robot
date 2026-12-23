@@ -903,10 +903,9 @@ class App:
             if b.disabled != test:
                 b.disabled = test
         if hasattr(self, "cap_label"):
-            want = ('<span class="lab">ถ่ายเข้า</span>' if not test else
-                    '<span class="lab" title="วิดีโอทดสอบใช้สอบ AI เท่านั้น">ถ่ายเข้า (ปิดไว้: วิดีโอทดสอบใช้สอบ AI)</span>')
-            if self.cap_label.value != want:
-                self.cap_label.value = want
+            want = ([self.cap_note] if test else [self.cap_label] + list(self.class_buttons.values()))
+            if list(self.cap_row.children) != want:
+                self.cap_row.children = want
 
     def _build_capture_buttons(self):
         self.class_buttons = {}
@@ -917,6 +916,8 @@ class App:
             self.class_buttons[c] = b
         if hasattr(self, "cap_row"):
             self.cap_label = ui.html_box('<span class="lab">ถ่ายเข้า</span>')
+            self.cap_note = ui.html_box('<span class="muted">วิดีโอทดสอบใช้สอบ AI ไม่เก็บเข้า dataset · '
+                                        'เก็บภาพได้จาก <b>กล้อง</b> หรือ <b>วิดีโอของฉัน</b></span>')
             self.cap_row.children = [self.cap_label] + list(self.class_buttons.values())
             self.up_class.options = self.classes or [""]
         self._update_capture_counts()
