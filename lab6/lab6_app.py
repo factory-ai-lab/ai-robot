@@ -971,6 +971,8 @@ class App:
     def _train(self):
         if self.trainer.busy:
             return
+        if "ยังไม่มีโมเดล" in self.file_msg.value:
+            self.file_msg.value = ""
         if not self._run():
             return
         problems = []
@@ -991,6 +993,8 @@ class App:
         if m == "predict" and self.trainer.model is None:
             self.file_msg.value = f'<span class="err">{ui.ic("circle-x")} ยังไม่มีโมเดล กด เทรน ก่อน</span>'
             return
+        if "ยังไม่มีโมเดล" in self.file_msg.value:
+            self.file_msg.value = ""
         self.mode = m
         for k, b in self.mode_buttons.items():
             (b.add_class if k == m else b.remove_class)("on")
