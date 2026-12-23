@@ -99,7 +99,7 @@ GUIDE = """<div class="guide">
 วันนี้ 5 เรื่องที่ต้องเข้าใจ: <b>dataset</b> · <b>train / test</b> · <b>epoch กับ loss</b> · <b>augmentation</b> · <b>AI ดูตรงไหน</b></p>
 <h3>1 · Dataset: ตัวอย่างที่ AI เรียน</h3>
 <p>มีภาพให้แล้ว 3 คลาส คลาสละ 60 ภาพ: <code>bottle</code> ขวดพลาสติก · <code>can</code> กระป๋อง · <code>paper</code> กระดาษ (ชื่อคลาสอยู่ใน <code>classes.txt</code>)
-ดูภาพในแท็บ <code>dataset</code> (คลิกภาพ = ลบ) · อยากเพิ่ม: กดปุ่มชื่อคลาสทางขวา = เก็บภาพจากวิดีโอตอนนั้นเข้าคลาสนั้น · มุมขวาบนของภาพ = ภาพที่ AI เห็นจริง</p>
+ดูภาพในแท็บ <code>dataset</code> (คลิกภาพ = ลบ) · อยากเพิ่ม: กดปุ่มชื่อคลาสทางขวา = เก็บภาพจาก <b>กล้อง</b> หรือ <b>วิดีโอของฉัน</b> เข้าคลาสนั้น (วิดีโอทดสอบเก็บไม่ได้ เพราะใช้สอบ) · มุมขวาบนของภาพ = ภาพที่ AI เห็นจริง</p>
 <h3>2 · Train / Test: เรียนชุดหนึ่ง สอบอีกชุด</h3>
 <p>ภาพส่วนหนึ่ง (<code>TEST_SPLIT</code>) ถูกกันไว้ AI ไม่เคยเห็น · <b>train acc</b> = ทายภาพที่เรียนถูกกี่ % · <b>test acc</b> = ทายภาพที่ไม่เคยเห็นถูกกี่ %
 ตัวที่บอกว่าใช้งานจริงได้คือ <b>test acc</b> · ถ้า train สูงแต่ test ต่ำ = AI <b>จำ</b> ภาพ ไม่ได้ <b>เข้าใจ</b> (overfitting)</p>
@@ -109,7 +109,7 @@ GUIDE = """<div class="guide">
 <h3>4 · Augmentation: ภาพเดิม แต่ไม่เหมือนเดิม</h3>
 <p><code>my_augment</code> เปลี่ยนภาพเล็กน้อยทุก epoch (กลับด้าน หมุน แสง) AI ได้เห็นแบบใหม่ ๆ โดยไม่ต้องหาภาพเพิ่ม</p>
 <h3>5 · ทายกับวิดีโอ และดูว่า AI ดูตรงไหน (Grad-CAM)</h3>
-<p>กด <b>ทาย</b> ทางขวา · วิดีโอทดสอบมีขวด กระป๋อง กระดาษ ที่ AI <b>ไม่เคยเห็นตอนเรียน</b> ดูว่าทายถูกตอนไหน ผิดตอนไหน ·
+<p>กด <b>ทาย</b> ทางขวา · วิดีโอทดสอบมีขวด กระป๋อง กระดาษ ที่ AI <b>ไม่เคยเห็นตอนเรียน</b> ดูว่าทายถูกตอนไหน ผิดตอนไหน · <b>หยุดภาพ</b> / <b>±1 วิ</b> = ดูทีละช่วงให้ชัด ·
 <b>วิดีโอของฉัน</b> = เล่นวิดีโอจากเครื่อง · <b>กล้อง</b> = ใช้กล้องแทน (ถ้ามี)</p>
 <p>ติ๊ก <b>AI ดูตรงไหน</b> = ภาพมุมขวาบนระบายสี <b>แดง = ส่วนที่ทำให้ AI ตอบคำนั้นมาก</b> น้ำเงิน = แทบไม่มีผล
 (Grad-CAM: ดูว่าถ้าส่วนไหนของภาพเปลี่ยน คะแนนของคำตอบจะเปลี่ยนมาก) · ภาพที่ทายผิดใต้กราฟก็มีภาพแบบนี้คู่กัน ·
@@ -122,7 +122,7 @@ AI ที่ตอบ <b>ถูก</b> แต่ดู <b>พื้นหลั�
 <p>Run (Ctrl+Enter) = ใช้ script.py ใหม่กับภาพทันที (ไม่ต้องเทรนใหม่ ยกเว้นตัวเลขตั้งค่าการเทรนและ my_augment) · <code>print()</code> ได้ ผลขึ้นด้านล่าง</p>
 <h3>ส่งงาน</h3>
 <p>ใส่รหัสนักศึกษา กด <b>บันทึก</b> ได้ <code>lab6_รหัส.zip</code> (ภาพ, โค้ด, โมเดล) ใช้ต่อใน LAB7 · <b>เปิด</b> = ทำงานต่อจากไฟล์นี้</p>
-<p class="muted">Colab: เปิดด้วย Chrome หรือ Edge · Runtime ▸ Change runtime type ▸ T4 GPU · ภาพและวิดีโอตัวอย่าง: คลิปจาก Pexels (Pexels License)</p>
+<p class="muted">Colab: เปิดด้วย Chrome หรือ Edge · ขอ GPU T4 ให้เอง (GPU เต็ม = กด Connect without GPU) · ภาพและวิดีโอตัวอย่าง: คลิปจาก Pexels (Pexels License)</p>
 </div>"""
 
 STYLE = ui.STYLE.replace("</style>", """
@@ -439,6 +439,9 @@ class Trainer:
         self._set(state="done", msg="โหลดโมเดลจากไฟล์แล้ว")
 
 
+TEST_VIDEO = "วิดีโอทดสอบ"
+
+
 class VideoPlayer:
     """A video file played at its own speed, round and round: read() -> the picture of now (RGB)."""
 
@@ -450,11 +453,30 @@ class VideoPlayer:
         if not self.cap.isOpened() or self.n <= 0:
             raise ValueError("อ่านไฟล์วิดีโอนี้ไม่ได้")
         self.t0, self.pos, self.last = time.time(), -1, None
+        self.paused_at = None                     # time.time() when paused, else None
         self.lock = threading.Lock()              # OpenCV aborts when two threads read one file at once
+
+    @property
+    def paused(self):
+        return self.paused_at is not None
+
+    def toggle(self):
+        with self.lock:
+            if self.paused_at is None:
+                self.paused_at = time.time()
+            else:
+                self.t0 += time.time() - self.paused_at
+                self.paused_at = None
+
+    def step(self, seconds):
+        """Move by seconds (paused or not)."""
+        with self.lock:
+            self.t0 -= seconds
 
     def read(self):
         with self.lock:
-            k = int((time.time() - self.t0) * self.fps) % self.n
+            now = self.paused_at if self.paused_at is not None else time.time()
+            k = int((now - self.t0) * self.fps) % self.n
             if k != self.pos:
                 if k != self.pos + 1:
                     self.cap.set(cv2.CAP_PROP_POS_FRAMES, k)
@@ -534,7 +556,7 @@ class App:
         self.camera_arg = camera
         try:
             self.sample = ensure_sample(self.folder)
-            self._use_video(self.sample / "test_video.mp4", "วิดีโอทดสอบ")
+            self._use_video(self.sample / "test_video.mp4", TEST_VIDEO)
             if not any(self.data.glob("*/*.jpg")):
                 self._copy_sample()               # a new machine: the sample pictures are the dataset again
         except Exception as e:
@@ -652,6 +674,26 @@ class App:
             self.player.close()
         self.player, self.video_name = player, name
 
+    def _video_pause(self):
+        if self.player is not None:
+            self.player.toggle()
+        self._update_video_buttons()
+        self._panels(force=True)
+
+    def _video_step(self, seconds):
+        if self.player is not None:
+            self.player.step(seconds)
+        self._panels(force=True)
+
+    def _update_video_buttons(self):
+        if not hasattr(self, "vid_ctl"):
+            return
+        self.vid_ctl.layout.display = "" if self.source == "video" and self.player is not None else "none"
+        paused = self.player is not None and self.player.paused
+        self.pause_button.description = "เล่นต่อ" if paused else "หยุดภาพ"
+        (self.pause_button.add_class if paused else self.pause_button.remove_class)("ic-play")
+        (self.pause_button.remove_class if paused else self.pause_button.add_class)("ic-pause")
+
     def _set_source(self, src):
         if src == "camera" and not self.colab and self.cam is None:
             try:
@@ -672,6 +714,8 @@ class App:
             self.cam = None
         self.source = src
         self.last_img = None
+        self._update_capture_counts()
+        self._update_video_buttons()
         for k, b in self.source_buttons.items():
             (b.add_class if k == src else b.remove_class)("on")
         self._panels(force=True)
@@ -687,6 +731,7 @@ class App:
         try:
             self._use_video(path, it["name"])
             self._set_source("video")
+            self._update_capture_counts()
             self.file_msg.value = f'<span class="ok">{ui.ic("circle-check")} เล่นวิดีโอ {html.escape(it["name"])}</span>'
         except Exception as e:
             self.file_msg.value = f'<span class="err">{ui.ic("circle-x")} {html.escape(it["name"])}: {html.escape(str(e))}</span>'
@@ -803,7 +848,15 @@ class App:
         return JSON({"ovl": out, "snap": "", "mode": "live", "cmds": [], "msg": msg, "src": "camera", "pic": ""})
 
     # ------------------------------------------------------------ taking pictures
+    def _test_video_on(self):
+        return self.source == "video" and self.video_name == TEST_VIDEO
+
     def _take(self, c):
+        if self._test_video_on():
+            self.burst_left = 0
+            self.file_msg.value = (f'<span class="err">{ui.ic("circle-x")} วิดีโอทดสอบใช้สอบ AI เท่านั้น ไม่เก็บเข้า dataset · '
+                                   f'เก็บจาก <b>วิดีโอของฉัน</b> หรือ <b>กล้อง</b></span>')
+            return False
         img = self.last_img
         if img is None or time.time() - self.last_time > 3:
             self.file_msg.value = f'<span class="err">{ui.ic("circle-x")} ยังไม่มีภาพ</span>'
@@ -842,10 +895,18 @@ class App:
 
     def _update_capture_counts(self):
         files = self._files()
+        test = self._test_video_on()
         for c, b in self.class_buttons.items():
             want = f"{c} ({len(files.get(c, []))})"
             if b.description != want:
                 b.description = want
+            if b.disabled != test:
+                b.disabled = test
+        if hasattr(self, "cap_label"):
+            want = ('<span class="lab">ถ่ายเข้า</span>' if not test else
+                    '<span class="lab" title="วิดีโอทดสอบใช้สอบ AI เท่านั้น">ถ่ายเข้า (ปิดไว้: วิดีโอทดสอบใช้สอบ AI)</span>')
+            if self.cap_label.value != want:
+                self.cap_label.value = want
 
     def _build_capture_buttons(self):
         self.class_buttons = {}
@@ -855,7 +916,8 @@ class App:
             b.on_click(lambda _, c=c: self._press_class(c))
             self.class_buttons[c] = b
         if hasattr(self, "cap_row"):
-            self.cap_row.children = [ui.html_box('<span class="lab">ถ่ายเข้า</span>')] + list(self.class_buttons.values())
+            self.cap_label = ui.html_box('<span class="lab">ถ่ายเข้า</span>')
+            self.cap_row.children = [self.cap_label] + list(self.class_buttons.values())
             self.up_class.options = self.classes or [""]
         self._update_capture_counts()
 
@@ -1264,7 +1326,15 @@ class App:
         self.source_buttons["video"].add_class("on")
         src_seg = W.HBox(list(self.source_buttons.values()))
         src_seg.add_class("seg")
-        vbar = W.HBox([self.chips, W.HBox(layout=W.Layout(flex="1")), src_seg, seg], layout=W.Layout(grid_gap="6px"))
+        self.back_button = ui.button("-1 วิ", icon="ic-prev")
+        self.pause_button = ui.button("หยุดภาพ", icon="ic-pause")
+        self.fwd_button = ui.button("+1 วิ", icon="ic-next")
+        self.back_button.on_click(lambda _: self._video_step(-1))
+        self.fwd_button.on_click(lambda _: self._video_step(1))
+        self.pause_button.on_click(lambda _: self._video_pause())
+        self.vid_ctl = W.HBox([self.back_button, self.pause_button, self.fwd_button])
+        self.vid_ctl.add_class("seg")
+        vbar = W.HBox([self.chips, W.HBox(layout=W.Layout(flex="1")), self.vid_ctl, src_seg, seg], layout=W.Layout(grid_gap="6px"))
         vbar.add_class("viewbar")
         if self.colab:
             live = ui.html_box(f'<div class="live" data-id="{self.id}"><div class="half"><div class="vb"><video></video><img class="pic" alt=""><img class="ovl" alt=""></div></div>'

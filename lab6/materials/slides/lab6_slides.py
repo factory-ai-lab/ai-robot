@@ -633,7 +633,7 @@ notes(s, "ภาพนี้เชื่อมกับข้อ 1.2 (ส่ว�
 
 # ====================================================================== 23 the screen
 s = new_slide()
-title(s, "หน้าจอแลป", "Colab · Runtime ▸ Change runtime type ▸ T4 GPU · แล้วกด ▶ ที่เซลล์ ‘เริ่ม’ ครั้งเดียว")
+title(s, "หน้าจอแลป", "เปิดลิงก์ Colab แล้วกด ▶ ที่เซลล์ ‘เริ่ม’ ครั้งเดียว (ขอ GPU T4 ให้เอง)")
 pic(s, A / "screen.jpg", 0.95, 1.6, 11.4, None)
 sx, sy, sc = 0.95, 1.6, 11.4 / 1252
 marks = [(1, 470, 285, "แก้โค้ด script.py"), (2, 1210, -26, "เทรน"), (3, 990, 72, "วิดีโอ · ทาย"),
@@ -644,7 +644,7 @@ for i, (n, px, py, lab) in enumerate(marks):
     bubble(s, x, 6.25, 0.42, str(n), fill=AMBER, color=DARK, size=18, step=i + 1)
     text(s, x + 0.5, 6.22, 1.9, 0.5, lab, 19, step=i + 1)
 text(s, 7.0, 6.65, 5.35, 0.35, "ภาพนี้ AI ตอบผิด: ขวดแก้วสีเข้ม ทายเป็น can", 16, color=MUTED, align=PP_ALIGN.RIGHT, step=5)
-notes(s, "เปิดลิงก์ Colab ของแลป (github.com/factory-ai-lab/ai-robot) เลือก T4 GPU กด ▶ ครั้งเดียว "
+notes(s, "เปิดลิงก์ Colab ของแลป (github.com/factory-ai-lab/ai-robot) กด ▶ ครั้งเดียว notebook ขอ GPU T4 ให้เอง ถ้า GPU เต็มให้กด Connect without GPU  "
          "ภาพตัวอย่างและวิดีโอโหลดให้เอง ไม่ต้องใช้กล้อง "
          "ค่าตั้งการเทรนอยู่บรรทัด 5–9 ของ script.py (IMAGE_SIZE, EPOCHS, LEARNING_RATE, TEST_SPLIT, BATCH_SIZE) "
          "ทุกครั้งที่แก้ script.py ต้องกด Run (หรือกดเทรนใหม่) ก่อนผลจะเปลี่ยน กด บันทึก เพื่อเก็บงานเป็น zip "

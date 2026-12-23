@@ -26,6 +26,7 @@ LIVE_H = 260          # height of the camera picture, px
 
 ICONS = {  # Lucide line icons (lucide.dev, ISC licence, see below): the inside of each 24x24 SVG
     "play": '<polygon points="6 3 20 12 6 21 6 3"/>',
+    "pause": '<rect x="14" y="4" width="4" height="16" rx="1"/> <rect x="6" y="4" width="4" height="16" rx="1"/>',
     "camera": '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/> <circle cx="12" cy="13" r="3"/>',
     "check": '<path d="M20 6 9 17l-5-5"/>',
     "x": '<path d="M18 6 6 18"/> <path d="m6 6 12 12"/>',
@@ -297,7 +298,7 @@ CAMERA_FILE = ".labkit_camera"      # the camera number picked with สลับ
 BUTTON_ICONS = {"run-btn": "play", "ic-stop": "square", "ic-save": "save", "ic-open": "folder-open",
                 "ic-reset": "rotate-ccw", "ic-send": "send", "ic-bell": "bell", "ic-usb": "usb",
                 "ic-snap": "camera", "ic-cam": "camera", "ic-pic": "image", "ic-prev": "chevron-left",
-                "ic-next": "chevron-right", "busy": "loader-circle"}
+                "ic-next": "chevron-right", "ic-pause": "pause", "ic-play": "play", "busy": "loader-circle"}
 STYLE = STYLE.replace("</style>", "\n".join(_icon_css(c, n) for c, n in BUTTON_ICONS.items()) + "\n</style>")
 
 
