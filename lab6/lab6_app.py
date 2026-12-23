@@ -12,6 +12,7 @@ Run (Ctrl+Enter) reads script.py again: the live preview and the answers use it 
 เทรน trains MobileNetV3-small (torchvision, ImageNet weights) on the dataset, in a thread; the screen is
 updated from the camera loop (Colab: the page calls _colab_frame for every picture; here: a thread).
 """
+import contextlib
 import html
 import io
 import json
@@ -253,7 +254,11 @@ class Trainer:
             return torch.from_numpy(a).permute(0, 3, 1, 2)
 
         self._set(msg="โหลดโมเดลตั้งต้น MobileNetV3 (ครั้งแรกดาวน์โหลดราว 10 MB)…")
-        net = torchvision.models.mobilenet_v3_small(weights=torchvision.models.MobileNet_V3_Small_Weights.DEFAULT)
+        weights = torchvision.models.MobileNet_V3_Small_Weights.DEFAULT
+        net = torchvision.models.mobilenet_v3_small()
+        # fetched quietly: the download line would land under the screen as loose text
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            net.load_state_dict(weights.get_state_dict(progress=False))
         net.classifier[3] = nn.Linear(net.classifier[3].in_features, len(classes))
         net = net.to(dev)
         opt = torch.optim.Adam(net.parameters(), lr=float(cfg["LEARNING_RATE"]))
