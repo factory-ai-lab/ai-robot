@@ -1334,7 +1334,7 @@ class App:
         self.pause_button.on_click(lambda _: self._video_pause())
         self.vid_ctl = W.HBox([self.back_button, self.pause_button, self.fwd_button])
         self.vid_ctl.add_class("seg")
-        vbar = W.HBox([self.chips, W.HBox(layout=W.Layout(flex="1")), self.vid_ctl, src_seg, seg], layout=W.Layout(grid_gap="6px"))
+        vbar = W.HBox([self.chips, W.HBox(layout=W.Layout(flex="1")), src_seg, seg], layout=W.Layout(grid_gap="6px"))
         vbar.add_class("viewbar")
         if self.colab:
             live = ui.html_box(f'<div class="live" data-id="{self.id}"><div class="half"><div class="vb"><video></video><img class="pic" alt=""><img class="ovl" alt=""></div></div>'
@@ -1367,7 +1367,7 @@ class App:
         self.result_html = ui.html_box()
         self.cam_switch = W.Checkbox(value=True, description="AI ดูตรงไหน (Grad-CAM)", indent=False, layout=W.Layout(width="auto"))
         self.cam_switch.observe(lambda ch: setattr(self, "show_cam", bool(ch["new"])), "value")
-        cam_row = W.HBox([ui.html_box('<span class="lab">แสดง</span>'), self.cam_switch])
+        cam_row = W.HBox([ui.html_box('<span class="lab">แสดง</span>'), self.cam_switch, W.HBox(layout=W.Layout(flex="1")), self.vid_ctl])
         cam_row.add_class("row")
         self.result_box = W.VBox([cam_row, self.result_html])
         self.result_box.add_class("cap")
