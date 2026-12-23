@@ -824,7 +824,7 @@ class App:
         if self.train_button.disabled != busy:
             self.train_button.disabled = busy
             (self.train_button.add_class if busy else self.train_button.remove_class)("busy")
-            self.stop_button.disabled = not busy
+            self.stop_button.layout.display = "" if busy else "none"
         chips = self._chips()
         if chips != self.chips.value:
             self.chips.value = chips
@@ -925,16 +925,15 @@ class App:
         self.train_button.add_class("ic-train")
         self.train_button.on_click(lambda _: self._train())
         self.stop_button = ui.button("หยุด", icon="ic-stop")
-        self.stop_button.disabled = True
+        self.stop_button.layout.display = "none"      # only while training
         self.stop_button.on_click(lambda _: self.trainer.stop())
         self.sid_box = W.Text(value=self.sid, placeholder="รหัสนักศึกษา", layout=W.Layout(width="140px"))
         save = ui.button("บันทึก", icon="ic-save")
         save.on_click(self._save)
-        self.opener = W.FileUpload(accept=".zip", multiple=False, description="เปิด", icon="", layout=W.Layout(width="auto"))
-        self.opener.add_class("ic-open")
+        open_box, self.opener = ui.picker("เปิด", ".zip")
         self.opener.observe(self._open, "value")
         self.file_msg = ui.html_box()
-        title = W.HBox([ui.html_box(ui.header(*TITLE)), W.HBox(layout=W.Layout(flex="1")), self.sid_box, save, self.opener,
+        title = W.HBox([ui.html_box(ui.header(*TITLE)), W.HBox(layout=W.Layout(flex="1")), self.sid_box, save, open_box,
                         run, self.stop_button, self.train_button], layout=W.Layout(align_items="center", grid_gap="8px"))
         title.add_class("titlebar")
 
@@ -957,6 +956,8 @@ class App:
                 files[n].layout.display = "flex" if n == name else "none"
                 (b.add_class if n == name else b.remove_class)("on")
             self.ds_tab_open = name == "dataset"
+            undo.layout.display = "" if name == "dataset" else "none"
+            reset.layout.display = "" if name == "script.py" else "none"
             if self.ds_tab_open:
                 self._ds_shown = -1
                 self._panels(force=True)
@@ -1021,11 +1022,10 @@ class App:
         self.cap_row.add_class("row")
         self.burst = W.Checkbox(value=False, description=f"ถ่ายรัว ({BURST} ภาพ)", indent=False, layout=W.Layout(width="auto"))
         self.up_class = W.Dropdown(options=[""], layout=W.Layout(width="110px"))
-        self.uploader = W.FileUpload(accept="image/*", multiple=True, description="อัปโหลดภาพ", icon="", layout=W.Layout(width="auto"))
-        self.uploader.add_class("ic-open")
+        up_box, self.uploader = ui.picker("อัปโหลดภาพ", "image/*", multiple=True)
         self.uploader.observe(self._upload, "value")
         row2 = W.HBox([ui.html_box('<span class="lab">ตัวเลือก</span>'), self.burst])
-        row3 = W.HBox([ui.html_box('<span class="lab">จากเครื่อง</span>'), self.up_class, self.uploader])
+        row3 = W.HBox([ui.html_box('<span class="lab">จากเครื่อง</span>'), self.up_class, up_box])
         for r in (row2, row3):
             r.add_class("row")
         self.cap_box = W.VBox([self.cap_row, row2, row3])
@@ -1037,6 +1037,7 @@ class App:
         side.add_class("pane")
         side.add_class("side")
         main = W.HBox([editor, side])
+        main.add_class("mainrow")
 
         self.train_out = ui.html_box()
         self.output = ui.html_box()

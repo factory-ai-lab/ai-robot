@@ -21,8 +21,8 @@ import numpy as np
 
 # where Colab fetches the repo's files from (lab notebooks set LAB_REPO_RAW before importing, if it moved)
 REPO_RAW = os.environ.get("LAB_REPO_RAW", "https://raw.githubusercontent.com/factory-ai-lab/ai-robot/main/")
-EDITOR_H = 420        # height of a file in the editor, px (fits a laptop screen)
-LIVE_H = 270          # height of the camera picture, px
+EDITOR_H = 400        # height of a file in the editor, px: the screen fits a 1366 x 768 laptop under Colab's bars
+LIVE_H = 260          # height of the camera picture, px
 
 ICONS = {  # Lucide line icons (lucide.dev, ISC licence, see below): the inside of each 24x24 SVG
     "play": '<polygon points="6 3 20 12 6 21 6 3"/>',
@@ -205,6 +205,10 @@ STYLE = """<style>
 .labkit .prog i{display:block;height:100%;background:var(--accent)}
 .labkit .setup{padding:10px 14px}
 .labkit .jump{display:none!important}
+.labkit .picker .widget-upload{display:none!important}
+.labkit .titlebar{flex-wrap:wrap!important;row-gap:6px}
+.labkit .mainrow{flex-wrap:wrap!important}
+.labkit .mainrow > .pane{min-width:420px}
 </style>"""
 
 STYLE = STYLE.replace("</style>", """
@@ -286,7 +290,7 @@ def _logo(name, text):
 
 def header(title, sub):
     """The title bar's left side: logo, course, this lab."""
-    return (f'<div class="hdr">{_logo("kmitl.png", "KMITL")}'
+    return (f'<div class="hdr">{_logo("siitec.png", "SIITec")}'
             f'<span class="t1">{html.escape(title)}</span><span class="t2">· {html.escape(sub)}</span></div>')
 
 CAMERA_FILE = ".labkit_camera"      # the camera number picked with สลับกล้อง on this computer
@@ -399,6 +403,13 @@ EDITOR_JS = r'''
       t.dataset.ed = 1; t.spellcheck = false; setup(t);
     });
   }
+  // a plain button that opens the file picker of the upload widget beside it (no '(0)' counter on screen)
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.labkit .picker button.pick');
+    if (!b) return;
+    var inp = b.closest('.picker').querySelector('input[type=file]');
+    if (inp) inp.click();
+  });
   document.addEventListener('click', function(e){
     var s = e.target.closest && e.target.closest('.labkit .shot[data-i]');
     if (!s) return;
@@ -642,3 +653,13 @@ COLAB_JS = r"""
 """
 
 BLACK = base64.b64encode(jpeg(np.zeros((480, 640, 3), np.uint8), 50)).decode()
+
+
+def picker(text, accept, multiple=False, icon="ic-open"):
+    """A button that opens a file picker: (the box to put on screen, the FileUpload to observe)."""
+    up = W.FileUpload(accept=accept, multiple=multiple)
+    b = button(text, icon=icon)
+    b.add_class("pick")
+    box = W.HBox([b, up])
+    box.add_class("picker")
+    return box, up
