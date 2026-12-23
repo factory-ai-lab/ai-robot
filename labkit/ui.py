@@ -478,7 +478,7 @@ def overlay_png(img, drawn):
 COLAB_JS = r"""
 <script>
 (async () => {
-  const ID = '%(id)s', FN = 'labkit.frame.' + ID, KEYS = %(keys)s, SERIAL = %(serial)s;
+  const ID = '%(id)s', FN = 'labkit.frame.' + ID, KEYS = %(keys)s, SERIAL = %(serial)s, LAZY = %(lazy)s;
   let root = null;
   for (let i = 0; i < 100 && !root; i++) { root = document.querySelector('.live[data-id="' + ID + '"]'); if (!root) await new Promise(r => setTimeout(r, 100)); }
   if (!root) return;
@@ -537,9 +537,18 @@ COLAB_JS = r"""
     await camOpen(d.deviceId, true);
     cbtn.title = S.camLabel;
   };
-  await camOpen(null, false);               // asks for the camera the first time; then the right one is chosen
-  if (S.cam === 'ok') await camCheck();
-  try { navigator.mediaDevices.addEventListener('devicechange', camCheck); } catch (e) {}
+  // the camera opens when Python asks for it (LAZY: a lab that plays a video first never asks for the camera)
+  const camStart = async () => {
+    S.camStarted = true;
+    await camOpen(null, false);             // asks for the camera the first time; then the right one is chosen
+    if (S.cam === 'ok') await camCheck();
+  };
+  const camStop = () => {
+    if (S.stream) S.stream.getTracks().forEach(t => t.stop());
+    S.stream = null; S.camStarted = false; S.cam = 'wait'; v.srcObject = null;
+  };
+  try { navigator.mediaDevices.addEventListener('devicechange', () => { if (S.camStarted) camCheck(); }); } catch (e) {}
+  if (!LAZY) await camStart();
   // serial (only in a lab that uses the Arduino)
   const pump = async (dev, gen) => {
     const dec = new TextDecoder();
@@ -621,7 +630,9 @@ COLAB_JS = r"""
     else ovl.style.visibility = 'hidden';
     if (d.snap) snap.src = 'data:image/jpeg;base64,' + d.snap;
     root.classList.toggle('snapmode', d.mode === 'snap');
-    S.src = d.src; root.classList.toggle('pics', d.src === 'pics');   // the practice pictures instead of the camera
+    S.src = d.src; root.classList.toggle('pics', d.src === 'pics');   // pictures from Python instead of the camera
+    if (LAZY && d.src === 'camera' && !S.camStarted) camStart();
+    if (LAZY && d.src === 'pics' && S.camStarted && !S.camOpening) camStop();
     if (d.pic) pic.src = 'data:image/jpeg;base64,' + d.pic;
     say(d.msg || '');
   };

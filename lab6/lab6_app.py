@@ -46,11 +46,14 @@ BROWSER_KEY = "manulab2_lab6_work"    # classes.txt + script.py kept in the brow
 MIN_PER_CLASS = 5
 BURST = 10                            # pictures one press takes when ถ่ายรัว is on
 BURST_GAP = 0.25                      # seconds between them
+SAMPLE = "lab6_sample"                # pictures + a test video that come with the lab (no camera needed)
+SAMPLE_ZIP = "lab6/sample.zip"        # in the repo; lab6_sample/ inside
 
 CLASSES_TEMPLATE = """# ชื่อคลาส บรรทัดละ 1 ชื่อ (2 ถึง 5 คลาส) · หลัง # = หมายเหตุ ไม่ถูกใช้
-# ตั้งชื่อสั้น ๆ ไม่มีเว้นวรรค เช่น ok / ng หรือชื่อชิ้นงาน
-ok      # ชิ้นงานดี
-ng      # ชิ้นงานเสีย
+# ตั้งชื่อสั้น ๆ ไม่มีเว้นวรรค · ภาพตัวอย่างมีให้ 3 คลาสนี้ (คัดแยกขยะรีไซเคิล)
+bottle  # ขวดพลาสติก
+can     # กระป๋อง
+paper   # กระดาษ
 """
 
 SCRIPT_TEMPLATE = '''import numpy as np
@@ -91,28 +94,31 @@ def my_decide(probs):
 '''
 
 GUIDE = """<div class="guide">
-<h3>LAB6 · สอน AI ให้แยกภาพ ด้วยภาพที่เราถ่ายเอง</h3>
+<h3>LAB6 · สอน AI ให้คัดแยกขยะรีไซเคิล</h3>
 <p>Deep learning ไม่ได้เขียนกฎเอง แต่ให้ <b>ตัวอย่าง</b> (ภาพ + คำตอบ) แล้วให้คอมพิวเตอร์ปรับตัวเลขในโมเดลไปเรื่อย ๆ จนตอบถูก
 วันนี้ 4 คำที่ต้องเข้าใจ: <b>dataset</b> · <b>train / test</b> · <b>epoch กับ loss</b> · <b>augmentation</b></p>
 <h3>1 · Dataset: ตัวอย่างที่ AI เรียน</h3>
-<p><code>classes.txt</code> = ชื่อคำตอบ บรรทัดละ 1 ชื่อ · วางชิ้นงานหน้ากล้องแล้วกดปุ่มชื่อคลาสทางขวา (ติ๊ก <b>ถ่ายรัว</b> = 10 ภาพ ขยับชิ้นงานไปเรื่อย ๆ)
-เก็บ <b>อย่างน้อย 20 ภาพต่อคลาส</b> หลายมุม หลายระยะ · มุมขวาบนของภาพสด = ภาพที่ AI เห็นจริง · ดู/ลบภาพในแท็บ <code>dataset</code> (คลิก = ลบ)</p>
+<p>มีภาพให้แล้ว 3 คลาส คลาสละ 60 ภาพ: <code>bottle</code> ขวดพลาสติก · <code>can</code> กระป๋อง · <code>paper</code> กระดาษ (ชื่อคลาสอยู่ใน <code>classes.txt</code>)
+ดูภาพในแท็บ <code>dataset</code> (คลิกภาพ = ลบ) · อยากเพิ่ม: กดปุ่มชื่อคลาสทางขวา = เก็บภาพจากวิดีโอตอนนั้นเข้าคลาสนั้น · มุมขวาบนของภาพ = ภาพที่ AI เห็นจริง</p>
 <h3>2 · Train / Test: เรียนชุดหนึ่ง สอบอีกชุด</h3>
 <p>ภาพส่วนหนึ่ง (<code>TEST_SPLIT</code>) ถูกกันไว้ AI ไม่เคยเห็น · <b>train acc</b> = ทายภาพที่เรียนถูกกี่ % · <b>test acc</b> = ทายภาพที่ไม่เคยเห็นถูกกี่ %
 ตัวที่บอกว่าใช้งานจริงได้คือ <b>test acc</b> · ถ้า train สูงแต่ test ต่ำ = AI <b>จำ</b> ภาพ ไม่ได้ <b>เข้าใจ</b> (overfitting)</p>
 <h3>3 · Epoch, loss, learning rate</h3>
-<p>กด <b>เทรน</b> · 1 <b>epoch</b> = เรียนครบทุกภาพ 1 รอบ · <b>loss</b> = ผิดมากแค่ไหน ควรลดลงทุก epoch ·
+<p>กด <b>เทรน</b> แล้วดูกราฟด้านล่าง · 1 <b>epoch</b> = เรียนครบทุกภาพ 1 รอบ · <b>loss</b> = ผิดมากแค่ไหน ควรลดลงทุก epoch ·
 <b>learning rate</b> = ปรับตัวเลขทีละมากหรือน้อย</p>
 <h3>4 · Augmentation: ภาพเดิม แต่ไม่เหมือนเดิม</h3>
-<p><code>my_augment</code> เปลี่ยนภาพเล็กน้อยทุก epoch (กลับด้าน หมุน แสง) AI ได้เห็นแบบใหม่ ๆ โดยไม่ต้องถ่ายเพิ่ม</p>
+<p><code>my_augment</code> เปลี่ยนภาพเล็กน้อยทุก epoch (กลับด้าน หมุน แสง) AI ได้เห็นแบบใหม่ ๆ โดยไม่ต้องหาภาพเพิ่ม</p>
+<h3>5 · ทายกับวิดีโอ</h3>
+<p>กด <b>ทาย</b> ทางขวา · วิดีโอทดสอบมีขวด กระป๋อง กระดาษ ที่ AI <b>ไม่เคยเห็นตอนเรียน</b> ดูว่าทายถูกตอนไหน ผิดตอนไหน ·
+<b>วิดีโอของฉัน</b> = เล่นวิดีโอจากเครื่อง · <b>กล้อง</b> = ใช้กล้องแทน (ถ้ามี)</p>
 <h3>ทดลอง (แก้ script.py แล้วกด เทรน · จดผลลงใบรายงาน)</h3>
 <ol><li><b>Epoch กับ learning rate</b>: เทรนด้วย <code>EPOCHS</code> = 3 แล้ว 15 · <code>LEARNING_RATE</code> = 0.01, 0.001, 0.0001 ดูกราฟ loss แต่ละแบบ</li>
-<li><b>Augmentation</b>: เพิ่มใน <code>my_augment</code> อย่างน้อย 2 แบบ เทรนใหม่ เทียบ train acc กับ test acc ก่อน/หลัง แล้วลองกับของจริงด้วยปุ่ม <b>ทาย</b></li>
-<li><b>ไม่แน่ใจก็บอก</b>: ใน <code>my_decide</code> ถ้าคะแนนสูงสุดต่ำกว่า 0.7 ให้ตอบ <code>"ไม่แน่ใจ"</code> ลองวางของที่ไม่อยู่ในคลาสไหนเลย</li></ol>
-<p>Run (Ctrl+Enter) = ใช้ script.py ใหม่กับภาพสดทันที (ไม่ต้องเทรนใหม่ ยกเว้นตัวเลขตั้งค่าการเทรนและ my_augment) · <code>print()</code> ได้ ผลขึ้นด้านล่าง</p>
+<li><b>Augmentation</b>: เพิ่มใน <code>my_augment</code> อย่างน้อย 2 แบบ เทรนใหม่ เทียบ train acc กับ test acc ก่อน/หลัง แล้วดูผลกับวิดีโอด้วยปุ่ม <b>ทาย</b></li>
+<li><b>ไม่แน่ใจก็บอก</b>: ใน <code>my_decide</code> ถ้าคะแนนสูงสุดต่ำกว่า 0.7 ให้ตอบ <code>"ไม่แน่ใจ"</code> ดูว่าช่วงไหนของวิดีโอที่ AI ไม่แน่ใจ</li></ol>
+<p>Run (Ctrl+Enter) = ใช้ script.py ใหม่กับภาพทันที (ไม่ต้องเทรนใหม่ ยกเว้นตัวเลขตั้งค่าการเทรนและ my_augment) · <code>print()</code> ได้ ผลขึ้นด้านล่าง</p>
 <h3>ส่งงาน</h3>
 <p>ใส่รหัสนักศึกษา กด <b>บันทึก</b> ได้ <code>lab6_รหัส.zip</code> (ภาพ, โค้ด, โมเดล) ใช้ต่อใน LAB7 · <b>เปิด</b> = ทำงานต่อจากไฟล์นี้</p>
-<p class="muted">Colab: เปิดด้วย Chrome หรือ Edge · Runtime ▸ Change runtime type ▸ T4 GPU · ครั้งแรก Colab ถามสิทธิ์ใช้กล้อง กด Accept แล้วรันเซลล์ใหม่</p>
+<p class="muted">Colab: เปิดด้วย Chrome หรือ Edge · Runtime ▸ Change runtime type ▸ T4 GPU · ภาพและวิดีโอตัวอย่าง: คลิปจาก Pexels (Pexels License)</p>
 </div>"""
 
 STYLE = ui.STYLE.replace("</style>", """
@@ -362,6 +368,58 @@ class Trainer:
         self._set(state="done", msg="โหลดโมเดลจากไฟล์แล้ว")
 
 
+class VideoPlayer:
+    """A video file played at its own speed, round and round: read() -> the picture of now (RGB)."""
+
+    def __init__(self, path):
+        self.path = str(path)
+        self.cap = cv2.VideoCapture(self.path)
+        self.n = int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        self.fps = self.cap.get(cv2.CAP_PROP_FPS) or 15
+        if not self.cap.isOpened() or self.n <= 0:
+            raise ValueError("อ่านไฟล์วิดีโอนี้ไม่ได้")
+        self.t0, self.pos, self.last = time.time(), -1, None
+        self.lock = threading.Lock()              # OpenCV aborts when two threads read one file at once
+
+    def read(self):
+        with self.lock:
+            k = int((time.time() - self.t0) * self.fps) % self.n
+            if k != self.pos:
+                if k != self.pos + 1:
+                    self.cap.set(cv2.CAP_PROP_POS_FRAMES, k)
+                ok, fr = self.cap.read()
+                if ok:
+                    self.last, self.pos = cv2.cvtColor(fr, cv2.COLOR_BGR2RGB), k
+            return self.last
+
+    def where(self):
+        t, total = max(self.pos, 0) / self.fps, self.n / self.fps
+        return f"{int(t) // 60}:{int(t) % 60:02d} / {int(total) // 60}:{int(total) % 60:02d}"
+
+    def close(self):
+        with self.lock:
+            self.cap.release()
+
+
+def ensure_sample(folder):
+    """lab6_sample/ beside the notebook: from the repo's sample.zip (fetched once on Colab)."""
+    folder = Path(folder)
+    if (folder / SAMPLE / "test_video.mp4").exists():
+        return folder / SAMPLE
+    local = Path(__file__).resolve().parent / "sample.zip"
+    if local.exists():
+        src = local
+    else:
+        import urllib.request
+        src = folder / "lab6_sample.zip"
+        urllib.request.urlretrieve(ui.REPO_RAW + SAMPLE_ZIP, src)
+    with zipfile.ZipFile(src) as z:
+        z.extractall(folder)
+    if src != local:
+        src.unlink()
+    return folder / SAMPLE
+
+
 _CURRENT = None
 
 
@@ -380,6 +438,8 @@ class App:
         self.cam, self.cam_state, self.cam_msg = None, "wait", ""
         self.last_img, self.last_time = None, 0.0
         self.mode = "collect"                     # collect | predict
+        self.source = "video"                     # video | camera: no camera needed for the whole lab
+        self.player, self.video_name, self.sample = None, "", None
         self.fns, self.cfg, self.problems, self.printed = {}, {}, [], ui.Printed()
         self.classes, self.class_problems = [], []
         self.answer, self.probs, self.flash, self.flash_t = None, None, "", 0.0
@@ -394,12 +454,14 @@ class App:
         self.sid = saved.get("sid", "")
         self.classes_text = saved.get("classes_text") or CLASSES_TEMPLATE
         self.script = saved.get("script") or SCRIPT_TEMPLATE
-        if not self.colab:
-            try:
-                self.cam = lio.open_camera(camera)
-                self.cam_state = "ok"
-            except Exception as e:
-                self.cam_state, self.cam_msg = "off", f"เปิดกล้องไม่ได้: {e}"
+        self.camera_arg = camera
+        try:
+            self.sample = ensure_sample(self.folder)
+            self._use_video(self.sample / "test_video.mp4", "วิดีโอทดสอบ")
+            if self.first and not any(self.data.glob("*/*.jpg")):
+                self._copy_sample()               # the first time: the sample pictures are the dataset
+        except Exception as e:
+            self.cam_msg = f"โหลดภาพตัวอย่างไม่ได้: {e}"
         model = self.data / "model.pt"
         if model.exists():
             try:
@@ -493,6 +555,69 @@ class App:
         exts = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
         return {c: sorted(p for p in (self.data / c).glob("*") if p.suffix.lower() in exts) for c in self.classes}
 
+    def _copy_sample(self):
+        """The sample pictures into the dataset (only the ones not there yet). -> how many."""
+        n = 0
+        if self.sample is None:
+            return 0
+        for src in sorted((self.sample / "dataset").glob("*/*.jpg")):
+            dst = self.data / src.parent.name / src.name
+            if not dst.exists():
+                dst.parent.mkdir(exist_ok=True)
+                shutil.copyfile(src, dst)
+                n += 1
+        self._ds_version += 1
+        return n
+
+    def _use_video(self, path, name):
+        player = VideoPlayer(path)
+        if self.player is not None:
+            self.player.close()
+        self.player, self.video_name = player, name
+
+    def _set_source(self, src):
+        if src == "camera" and not self.colab and self.cam is None:
+            try:
+                self.cam = lio.open_camera(self.camera_arg)
+                self.cam_state, self.cam_msg = "ok", ""
+            except Exception as e:
+                self.cam_state = "off"
+                self.file_msg.value = f'<span class="err">{ui.ic("circle-x")} เปิดกล้องไม่ได้: {html.escape(str(e))}</span>'
+                return
+        if src == "video" and self.player is None:
+            self.file_msg.value = f'<span class="err">{ui.ic("circle-x")} ยังไม่มีวิดีโอ</span>'
+            return
+        if src == "video" and self.cam is not None and not self.colab:
+            try:
+                self.cam.close()
+            except Exception:
+                pass
+            self.cam = None
+        self.source = src
+        self.last_img = None
+        for k, b in self.source_buttons.items():
+            (b.add_class if k == src else b.remove_class)("on")
+        self._panels(force=True)
+
+    def _video_upload(self, change):
+        got = change["new"]
+        if not got:
+            return
+        items = got if isinstance(got, (list, tuple)) else [dict(name=k, **v) for k, v in got.items()]
+        it = items[0]
+        path = self.data / f"my_video{Path(it['name']).suffix.lower() or '.mp4'}"
+        path.write_bytes(bytes(it["content"]))
+        try:
+            self._use_video(path, it["name"])
+            self._set_source("video")
+            self.file_msg.value = f'<span class="ok">{ui.ic("circle-check")} เล่นวิดีโอ {html.escape(it["name"])}</span>'
+        except Exception as e:
+            self.file_msg.value = f'<span class="err">{ui.ic("circle-x")} {html.escape(it["name"])}: {html.escape(str(e))}</span>'
+        try:
+            self.video_up.value = () if isinstance(self.video_up.value, tuple) else {}
+        except Exception:
+            pass
+
     # ------------------------------------------------------------ the picture
     def _preprocessed(self, img):
         f = self.fns.get("my_preprocess")
@@ -540,6 +665,12 @@ class App:
 
     def _local_loop(self):
         while self.alive:
+            if self.source == "video" and self.player is not None:
+                img = self.player.read()
+                if img is not None:
+                    self.image.value = ui.jpeg(self._frame(img))
+                time.sleep(1 / 15)
+                continue
             if self.cam is None:
                 time.sleep(0.3)
                 self._panels()
@@ -558,6 +689,13 @@ class App:
         if not self.alive:
             return JSON(None)
         self.cam_state = cam
+        if self.source == "video":
+            img = self.player.read() if self.player is not None else None
+            if img is None:
+                self._panels()
+                return JSON({"ovl": "", "snap": "", "mode": "live", "cmds": [], "msg": "ยังไม่มีวิดีโอ", "src": "pics", "pic": ""})
+            pic = base64.b64encode(ui.jpeg(self._frame(img), 80)).decode()
+            return JSON({"ovl": "", "snap": "", "mode": "live", "cmds": [], "msg": "", "src": "pics", "pic": pic})
         out, msg = "", ""
         if cam == "lost":
             msg = "กล้องหลุด — เสียบสายกลับ แล้วหน้าจอจะเปิดให้เอง"
@@ -580,7 +718,7 @@ class App:
     def _take(self, c):
         img = self.last_img
         if img is None or time.time() - self.last_time > 3:
-            self.file_msg.value = f'<span class="err">{ui.ic("circle-x")} ยังไม่มีภาพจากกล้อง</span>'
+            self.file_msg.value = f'<span class="err">{ui.ic("circle-x")} ยังไม่มีภาพ</span>'
             return False
         d = self.data / c
         d.mkdir(exist_ok=True)
@@ -606,6 +744,13 @@ class App:
             else:
                 self.burst_left = 0
             self._update_capture_counts()
+
+    def _sample_back(self):
+        n = self._copy_sample()
+        self._update_capture_counts()
+        self.file_msg.value = (f'<span class="ok">{ui.ic("circle-check")} เพิ่มภาพตัวอย่าง {n} ภาพ</span>' if n else
+                               f'<span class="ok">{ui.ic("circle-check")} ภาพตัวอย่างอยู่ใน dataset ครบแล้ว</span>')
+        self._panels(force=True)
 
     def _update_capture_counts(self):
         files = self._files()
@@ -835,9 +980,13 @@ class App:
             self.chips.value = chips
 
     def _chips(self):
-        cs = self.cam_state if self.colab else ("ok" if self.cam else "off")
-        cls = "on" if cs == "ok" else ("wait" if cs == "wait" else "off")
-        cam = f'<span><i class="dot {cls}"></i>{"กล้อง" if cs in ("ok", "wait") else "ไม่มีกล้อง"}</span>'
+        if self.source == "video":
+            where = self.player.where() if self.player is not None else ""
+            cam = f'<span title="{html.escape(self.video_name)}"><i class="dot on"></i>{where}</span>'
+        else:
+            cs = self.cam_state if self.colab else ("ok" if self.cam else "off")
+            cls = "on" if cs == "ok" else ("wait" if cs == "wait" else "off")
+            cam = f'<span><i class="dot {cls}"></i>{"กล้อง" if cs in ("ok", "wait") else "ไม่มีกล้อง"}</span>'
         ai = f'<span title="{html.escape(self.device)}"><i class="dot {"on" if self.device != "CPU" else "wait"}"></i>{"GPU" if self.device != "CPU" else "CPU"}</span>'
         model = f'<span><i class="dot {"on" if self.trainer.model is not None else "off"}"></i>{"มีโมเดล" if self.trainer.model is not None else "ยังไม่ได้เทรน"}</span>'
         return f'<div class="chips">{cam}{ai}{model}</div>'
@@ -1009,7 +1158,13 @@ class App:
         self.mode_buttons["collect"].add_class("on")
         seg = W.HBox(list(self.mode_buttons.values()))
         seg.add_class("seg")
-        vbar = W.HBox([self.chips, W.HBox(layout=W.Layout(flex="1")), seg], layout=W.Layout(grid_gap="6px"))
+        self.source_buttons = {"video": ui.button("วิดีโอ"), "camera": ui.button("กล้อง")}
+        for k, b in self.source_buttons.items():
+            b.on_click(lambda _, k=k: self._set_source(k))
+        self.source_buttons["video"].add_class("on")
+        src_seg = W.HBox(list(self.source_buttons.values()))
+        src_seg.add_class("seg")
+        vbar = W.HBox([self.chips, W.HBox(layout=W.Layout(flex="1")), src_seg, seg], layout=W.Layout(grid_gap="6px"))
         vbar.add_class("viewbar")
         if self.colab:
             live = ui.html_box(f'<div class="live" data-id="{self.id}"><div class="half"><div class="vb"><video></video><img class="pic" alt=""><img class="ovl" alt=""></div></div>'
@@ -1029,7 +1184,11 @@ class App:
         self.up_class = W.Dropdown(options=[""], layout=W.Layout(width="110px"))
         up_box, self.uploader = ui.picker("อัปโหลดภาพ", "image/*", multiple=True)
         self.uploader.observe(self._upload, "value")
-        row2 = W.HBox([ui.html_box('<span class="lab">ตัวเลือก</span>'), self.burst])
+        vid_box, self.video_up = ui.picker("วิดีโอของฉัน", "video/*")
+        self.video_up.observe(self._video_upload, "value")
+        sample_b = ui.button("ภาพตัวอย่าง", icon="ic-pic")
+        sample_b.on_click(lambda _: self._sample_back())
+        row2 = W.HBox([ui.html_box('<span class="lab">ตัวเลือก</span>'), self.burst, sample_b, vid_box])
         row3 = W.HBox([ui.html_box('<span class="lab">จากเครื่อง</span>'), self.up_class, up_box])
         for r in (row2, row3):
             r.add_class("row")
@@ -1061,7 +1220,7 @@ class App:
         if self.colab:
             from google.colab import output
             output.register_callback("labkit.frame." + self.id, self._colab_frame)
-            display(HTML(ui.COLAB_JS % {"id": self.id, "keys": "[]", "serial": "false"}))
+            display(HTML(ui.COLAB_JS % {"id": self.id, "keys": "[]", "serial": "false", "lazy": "true"}))
         else:
             threading.Thread(target=self._local_loop, daemon=True).start()
         self._panels(force=True)
@@ -1081,6 +1240,8 @@ class App:
                 self.cam.close()
             except Exception:
                 pass
+        if self.player is not None:
+            self.player.close()
 
 
 def start(**kw):

@@ -2,12 +2,12 @@
 
 วิชา Manufacturing Laboratory 2 ชั้นปีที่ 3 ภาคเรียนที่ 2/2569 · LAB6–LAB9 ปัญญาประดิษฐ์ · ทุกแลปทำบน Google Colab
 
-เปิดลิงก์ของแลป → กด ▶ ที่เซลล์เดียวของ notebook → ได้หน้าจอแบบ editor: ซ้ายมีแท็บ **วิธีทำ** กับไฟล์ที่ต้องเขียน (`script.py`) · ขวาคือภาพสดจากกล้อง · ล่างคือผล
+เปิดลิงก์ของแลป → กด ▶ ที่เซลล์เดียวของ notebook → ได้หน้าจอแบบ editor: ซ้ายมีแท็บ **วิธีทำ** กับไฟล์ที่ต้องเขียน (`script.py`) · ขวาคือวิดีโอทดสอบ (หรือกล้อง ถ้ามี) · ล่างคือผล
 เขียน Python แล้วกด **Run** (Ctrl+Enter) ดูผลทันที
 
 | แลป | เรื่อง | เปิด |
 |---|---|---|
-| LAB6 | สอน AI ให้แยกภาพ ด้วยภาพที่เราถ่ายเอง (dataset · train/test · epoch กับ loss · augmentation) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/factory-ai-lab/ai-robot/blob/main/lab6/lab6.ipynb) |
+| LAB6 | สอน AI ให้คัดแยกขยะรีไซเคิล: ขวด กระป๋อง กระดาษ (dataset · train/test · epoch กับ loss · augmentation) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/factory-ai-lab/ai-robot/blob/main/lab6/lab6.ipynb) |
 | LAB7 | Deep Classification | เร็ว ๆ นี้ |
 | LAB8 | Deep Detection | เร็ว ๆ นี้ |
 | LAB9 | นำโมเดล AI ไปใช้ร่วมกับ I/O | เร็ว ๆ นี้ |
@@ -16,8 +16,8 @@
 
 - เปิด Colab ด้วย **Chrome หรือ Edge**
 - **Runtime ▸ Change runtime type ▸ T4 GPU**
-- ครั้งแรก Colab ถามสิทธิ์ใช้กล้อง: กด **Accept** แล้วรันเซลล์ใหม่
-- เครื่องมีหลายกล้อง: ปุ่ม **สลับกล้อง** มุมขวาบนของภาพสด
+- ไม่ต้องมีกล้อง: LAB6 มีภาพให้เทรนและวิดีโอให้ทดสอบ (`lab6/sample.zip`)
+- อยากใช้กล้อง: กด **กล้อง** ทางขวา · ครั้งแรก Colab ถามสิทธิ์ กด **Accept** แล้วรันเซลล์ใหม่ · หลายกล้อง: ปุ่ม **สลับกล้อง**
 
 ## ส่งงาน
 
@@ -37,5 +37,6 @@
 ## ที่มาและสัญญาอนุญาต
 
 - หน้าจอและโค้ดกล้องดัดแปลงจากชุดเครื่องมือ SIITec Hackathon 2569
+- ภาพและวิดีโอตัวอย่างของ LAB6: เฟรมจากคลิปบน Pexels ([Pexels License](https://www.pexels.com/license/)) รายชื่อคลิปอยู่ใน `lab6_sample/CREDITS.md` ใน `lab6/sample.zip`
 - โมเดลตั้งต้น MobileNetV3-Small จาก [torchvision](https://github.com/pytorch/vision) (BSD 3-Clause) น้ำหนักฝึกบน ImageNet
 - ไอคอน [Lucide](https://lucide.dev) (ISC) · ฟอนต์ Sarabun และ JetBrains Mono จาก Google Fonts (OFL)
