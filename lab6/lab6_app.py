@@ -211,6 +211,7 @@ class Trainer:
         self.state = "idle"          # idle, loading, training, done, stopped, error
         self.msg, self.error = "", ""
         self.history = []            # [{"epoch", "loss", "train_acc", "test_acc"}]
+        self.cam_lock = threading.Lock()
         self.result = None           # {"cm", "classes", "wrong": [(path, true, pred, p, heat-map jpeg b64)], "n_train", "n_test"}
         self.model, self.classes, self.image_size = None, [], 224
         self.stop_flag = False
@@ -383,7 +384,7 @@ class Trainer:
         a = cv2.resize(np.ascontiguousarray(img, np.uint8), (size, size)).astype(np.float32) / 255.0
         a = (a - self.mean) / self.std
         x = torch.from_numpy(a).permute(2, 0, 1)[None].to(next(net.parameters()).device)
-        with torch.enable_grad():
+        with self.cam_lock, torch.enable_grad():  # one backward at a time: the gradients live on the model
             feats = net.features(x)
             feats.retain_grad()
             out = net.classifier(torch.flatten(net.avgpool(feats), 1))
