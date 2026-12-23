@@ -131,6 +131,9 @@ STYLE = ui.STYLE.replace("</style>", """
 .labkit .cap .lab{font-size:12px;color:var(--muted);min-width:54px}
 .labkit .cap button.cls{font-family:'JetBrains Mono','Sarabun',monospace!important}
 .labkit .answer{font-size:26px;font-weight:700;line-height:1.2;margin:2px 0 6px}
+.labkit .pred{display:flex;gap:18px;align-items:center}
+.labkit .pred .answer{margin:0;min-width:110px}
+.labkit .pred .bars{flex:1;min-width:0}
 .labkit .bars{font-family:'JetBrains Mono','Sarabun',monospace;font-size:12.5px}
 .labkit .bars div{display:flex;align-items:center;gap:8px;line-height:20px}
 .labkit .bars .nm{min-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1010,7 +1013,8 @@ class App:
                 bars = "".join(f'<div><span class="nm">{html.escape(c)}</span><span class="bar"><i style="width:{p * 100:.0f}%"></i></span>'
                                f'<b>{p:.2f}</b></div>' for c, p in sorted(self.probs.items(), key=lambda x: -x[1]))
                 ans = html.escape(str(self.answer)) if self.answer is not None else "–"
-                v = f'<div class="ptitle">AI ตอบ (my_decide)</div><div class="answer">{ans}</div><div class="bars">{bars}</div>'
+                v = (f'<div class="pred"><div><div class="ptitle">AI ตอบ (my_decide)</div><div class="answer">{ans}</div></div>'
+                     f'<div class="bars">{bars}</div></div>')
             else:
                 v = '<span class="muted">วางชิ้นงานหน้ากล้อง</span>'
             if v != self.result_html.value:
