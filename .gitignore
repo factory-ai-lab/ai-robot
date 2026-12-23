@@ -1,0 +1,6 @@
+__pycache__/
+.ipynb_checkpoints/
+lab*_data/
+lab*_autosave.json
+lab*_*.zip
+.labkit_camera
