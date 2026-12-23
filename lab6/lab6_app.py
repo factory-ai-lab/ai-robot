@@ -96,7 +96,7 @@ def my_decide(probs):
 GUIDE = """<div class="guide">
 <h3>LAB6 · สอน AI ให้คัดแยกขยะรีไซเคิล</h3>
 <p>Deep learning ไม่ได้เขียนกฎเอง แต่ให้ <b>ตัวอย่าง</b> (ภาพ + คำตอบ) แล้วให้คอมพิวเตอร์ปรับตัวเลขในโมเดลไปเรื่อย ๆ จนตอบถูก
-วันนี้ 4 คำที่ต้องเข้าใจ: <b>dataset</b> · <b>train / test</b> · <b>epoch กับ loss</b> · <b>augmentation</b></p>
+วันนี้ 5 เรื่องที่ต้องเข้าใจ: <b>dataset</b> · <b>train / test</b> · <b>epoch กับ loss</b> · <b>augmentation</b> · <b>AI ดูตรงไหน</b></p>
 <h3>1 · Dataset: ตัวอย่างที่ AI เรียน</h3>
 <p>มีภาพให้แล้ว 3 คลาส คลาสละ 60 ภาพ: <code>bottle</code> ขวดพลาสติก · <code>can</code> กระป๋อง · <code>paper</code> กระดาษ (ชื่อคลาสอยู่ใน <code>classes.txt</code>)
 ดูภาพในแท็บ <code>dataset</code> (คลิกภาพ = ลบ) · อยากเพิ่ม: กดปุ่มชื่อคลาสทางขวา = เก็บภาพจากวิดีโอตอนนั้นเข้าคลาสนั้น · มุมขวาบนของภาพ = ภาพที่ AI เห็นจริง</p>
@@ -108,12 +108,16 @@ GUIDE = """<div class="guide">
 <b>learning rate</b> = ปรับตัวเลขทีละมากหรือน้อย</p>
 <h3>4 · Augmentation: ภาพเดิม แต่ไม่เหมือนเดิม</h3>
 <p><code>my_augment</code> เปลี่ยนภาพเล็กน้อยทุก epoch (กลับด้าน หมุน แสง) AI ได้เห็นแบบใหม่ ๆ โดยไม่ต้องหาภาพเพิ่ม</p>
-<h3>5 · ทายกับวิดีโอ</h3>
+<h3>5 · ทายกับวิดีโอ และดูว่า AI ดูตรงไหน (Grad-CAM)</h3>
 <p>กด <b>ทาย</b> ทางขวา · วิดีโอทดสอบมีขวด กระป๋อง กระดาษ ที่ AI <b>ไม่เคยเห็นตอนเรียน</b> ดูว่าทายถูกตอนไหน ผิดตอนไหน ·
 <b>วิดีโอของฉัน</b> = เล่นวิดีโอจากเครื่อง · <b>กล้อง</b> = ใช้กล้องแทน (ถ้ามี)</p>
+<p>ติ๊ก <b>AI ดูตรงไหน</b> = ภาพมุมขวาบนระบายสี <b>แดง = ส่วนที่ทำให้ AI ตอบคำนั้นมาก</b> น้ำเงิน = แทบไม่มีผล
+(Grad-CAM: ดูว่าถ้าส่วนไหนของภาพเปลี่ยน คะแนนของคำตอบจะเปลี่ยนมาก) · ภาพที่ทายผิดใต้กราฟก็มีภาพแบบนี้คู่กัน ·
+AI ที่ตอบ <b>ถูก</b> แต่ดู <b>พื้นหลัง</b> ไม่ได้ดูตัวของ = เรียนทางลัด เจอพื้นหลังใหม่ก็ผิด</p>
 <h3>ทดลอง (แก้ script.py แล้วกด เทรน · จดผลลงใบรายงาน)</h3>
 <ol><li><b>Epoch กับ learning rate</b>: เทรนด้วย <code>EPOCHS</code> = 3 แล้ว 15 · <code>LEARNING_RATE</code> = 0.01, 0.001, 0.0001 ดูกราฟ loss แต่ละแบบ</li>
 <li><b>Augmentation</b>: เพิ่มใน <code>my_augment</code> อย่างน้อย 2 แบบ เทรนใหม่ เทียบ train acc กับ test acc ก่อน/หลัง แล้วดูผลกับวิดีโอด้วยปุ่ม <b>ทาย</b></li>
+<li><b>AI ดูตรงไหน</b>: ดูวิดีโอทั้งรอบ จดช่วงที่ AI ตอบถูกแต่ดูพื้นหลัง (หรือมือ) แทนตัวของ แล้วคิดว่าจะแก้ dataset หรือ augmentation อย่างไร</li>
 <li><b>ไม่แน่ใจก็บอก</b>: ใน <code>my_decide</code> ถ้าคะแนนสูงสุดต่ำกว่า 0.7 ให้ตอบ <code>"ไม่แน่ใจ"</code> ดูว่าช่วงไหนของวิดีโอที่ AI ไม่แน่ใจ</li></ol>
 <p>Run (Ctrl+Enter) = ใช้ script.py ใหม่กับภาพทันที (ไม่ต้องเทรนใหม่ ยกเว้นตัวเลขตั้งค่าการเทรนและ my_augment) · <code>print()</code> ได้ ผลขึ้นด้านล่าง</p>
 <h3>ส่งงาน</h3>
@@ -141,7 +145,8 @@ STYLE = ui.STYLE.replace("</style>", """
 .labkit table.cm td,.labkit table.cm th{border:1px solid var(--line);padding:2px 8px;text-align:center}
 .labkit table.cm th{color:var(--muted);font-weight:400}
 .labkit table.cm td.d{color:var(--good);font-weight:700}
-.labkit .wrong{display:flex;gap:4px;flex-wrap:wrap}
+.labkit .wrong{display:flex;gap:10px;flex-wrap:wrap}
+.labkit .wrong .pair{display:flex;gap:2px}
 .labkit .wrong figure{margin:0;font-size:11px;text-align:center;color:var(--muted)}
 .labkit .wrong img{width:72px;height:72px;object-fit:cover;display:block;border:1px solid var(--bad)}
 </style>""")
@@ -183,6 +188,22 @@ def _thumb_b64(path, size=96):
     return base64.b64encode(buf.tobytes()).decode()
 
 
+def heat_overlay(rgb, heat, alpha=0.45):
+    """RGB picture + heat (0..1, any size) -> the picture with red = where the AI looked."""
+    h, w = rgb.shape[:2]
+    hm = cv2.resize(np.asarray(heat, np.float32), (w, h))
+    col = cv2.cvtColor(cv2.applyColorMap(np.uint8(255 * np.clip(hm, 0, 1)), cv2.COLORMAP_JET), cv2.COLOR_BGR2RGB)
+    return cv2.addWeighted(np.ascontiguousarray(rgb, np.uint8), 1 - alpha, col, alpha, 0)
+
+
+def _rgb_b64(rgb, size=96):
+    h, w = rgb.shape[:2]
+    s = size / max(h, w)
+    img = cv2.resize(np.ascontiguousarray(rgb, np.uint8), (max(1, int(w * s)), max(1, int(h * s))))
+    import base64
+    return base64.b64encode(ui.jpeg(img, 75)).decode()
+
+
 class Trainer:
     """Trains in a thread; the screen reads .state, .log, .history and .result."""
 
@@ -190,7 +211,7 @@ class Trainer:
         self.state = "idle"          # idle, loading, training, done, stopped, error
         self.msg, self.error = "", ""
         self.history = []            # [{"epoch", "loss", "train_acc", "test_acc"}]
-        self.result = None           # {"cm", "classes", "wrong": [(path, true, pred, p)], "n_train", "n_test"}
+        self.result = None           # {"cm", "classes", "wrong": [(path, true, pred, p, heat-map jpeg b64)], "n_train", "n_test"}
         self.model, self.classes, self.image_size = None, [], 224
         self.stop_flag = False
         self.version = 0             # +1 at every change, to know when the panel must be redrawn
@@ -320,11 +341,14 @@ class Trainer:
                 probs = torch.cat([torch.softmax(net(Xt[i:i + 64]), 1).cpu() for i in range(0, len(Xt), 64)])
             for (f, t), p, pr in zip(test, pred.tolist(), probs):
                 cm[t][p] += 1
-                if p != t:
-                    wrong.append((f, classes[t], classes[p], float(pr[p])))
         with self.lock:
             self.model, self.classes, self.image_size = net, list(classes), size
             self.mean, self.std = mean, std
+        if pred is not None:
+            for (f, t), p, pr, x in zip(test, pred.tolist(), probs, X_test):
+                if p != t:
+                    heat, _ = self.cam(x, p)
+                    wrong.append((f, classes[t], classes[p], float(pr[p]), _rgb_b64(heat_overlay(x, heat))))
         self.result = {"cm": cm, "classes": list(classes), "wrong": wrong, "n_train": len(train), "n_test": len(test),
                        "test_acc": test_acc}
         if self.state != "stopped":
@@ -345,6 +369,32 @@ class Trainer:
         with torch.no_grad():
             p = torch.softmax(net(x), 1)[0].cpu().tolist()
         return dict(zip(classes, p))
+
+    def cam(self, img, cls=None):
+        """Grad-CAM: img = what my_preprocess gave -> (heat 0..1 over the picture, class index).
+        cls = the class to explain (None = the one the model answers). Red = the part of the picture
+        that pushed the model towards that class: the gradient of its score, averaged per channel of
+        the last convolution, weights that channel's map."""
+        import torch
+        with self.lock:
+            net, size = self.model, self.image_size
+        if net is None:
+            return None, None
+        a = cv2.resize(np.ascontiguousarray(img, np.uint8), (size, size)).astype(np.float32) / 255.0
+        a = (a - self.mean) / self.std
+        x = torch.from_numpy(a).permute(2, 0, 1)[None].to(next(net.parameters()).device)
+        with torch.enable_grad():
+            feats = net.features(x)
+            feats.retain_grad()
+            out = net.classifier(torch.flatten(net.avgpool(feats), 1))
+            k = int(out.argmax(1)) if cls is None else int(cls)
+            net.zero_grad(set_to_none=True)
+            out[0, k].backward()
+            w = feats.grad.mean(dim=(2, 3), keepdim=True)
+            heat = torch.relu((w * feats).sum(1))[0].detach().cpu().numpy()
+        net.zero_grad(set_to_none=True)
+        heat = heat / heat.max() if heat.max() > 0 else heat
+        return heat, k
 
     def save(self, path):
         import torch
@@ -439,6 +489,7 @@ class App:
         self.last_img, self.last_time = None, 0.0
         self.mode = "collect"                     # collect | predict
         self.source = "video"                     # video | camera: no camera needed for the whole lab
+        self.show_cam = True                      # ทาย: the heat map of where the AI looked
         self.player, self.video_name, self.sample = None, "", None
         self.fns, self.cfg, self.problems, self.printed = {}, {}, [], ui.Printed()
         self.classes, self.class_problems = [], []
@@ -643,10 +694,19 @@ class App:
         self._burst_step()
         drawn = img.copy()
         pre = self._preprocessed(img)
+        show = pre
+        big = False
+        if pre is not None and self.mode == "predict" and self.show_cam and self.trainer.model is not None:
+            try:                                  # where the AI looked for the class it answers
+                heat, _ = self.trainer.cam(pre)
+                if heat is not None:
+                    show, big = heat_overlay(pre, heat), True
+            except Exception as e:
+                self._live_error("Grad-CAM", e)
         if pre is not None:                       # top right: what the AI sees
             h, w = img.shape[:2]
-            s = max(48, w // 5)
-            th = cv2.resize(pre, (s, max(1, int(s * pre.shape[0] / pre.shape[1]))))
+            s = max(48, int(w * 0.42) if big else w // 5)
+            th = cv2.resize(show, (s, max(1, int(s * show.shape[0] / show.shape[1]))))
             th_h = min(th.shape[0], h - 8)
             drawn[4:4 + th_h, w - s - 4:w - 4] = th[:th_h]
             cv2.rectangle(drawn, (w - s - 5, 3), (w - 3, 5 + th_h), (255, 255, 255), 1)
@@ -899,9 +959,11 @@ class App:
             parts.append(f'<div class="ptitle" style="padding-top:6px">ผลสอบ {r["n_test"]} ภาพที่กันไว้ (แถว = คำตอบจริง, คอลัมน์ = AI ทาย)</div>'
                          f'<table class="cm"><tr><th></th>{head}</tr>{rows}</table>')
             if r["wrong"]:
-                figs = "".join(f'<figure><img src="data:image/jpeg;base64,{_thumb_b64(f)}">'
-                               f'{html.escape(tc)}→{html.escape(pc)} {p:.2f}</figure>' for f, tc, pc, p in r["wrong"][:12])
-                parts.append(f'<div class="ptitle">ภาพที่ทายผิด (จริง→ทาย ความมั่นใจ)</div><div class="wrong">{figs}</div>')
+                figs = "".join(f'<figure><span class="pair"><img src="data:image/jpeg;base64,{_thumb_b64(f)}">'
+                               f'<img src="data:image/jpeg;base64,{cam}"></span>'
+                               f'{html.escape(tc)}→{html.escape(pc)} {p:.2f}</figure>' for f, tc, pc, p, cam in r["wrong"][:12])
+                parts.append(f'<div class="ptitle">ภาพที่ทายผิด (จริง→ทาย ความมั่นใจ) · ภาพขวา = AI ดูตรงไหน ถึงตอบแบบนั้น (แดง = ดูมาก)</div>'
+                             f'<div class="wrong">{figs}</div>')
             elif r["n_test"]:
                 parts.append(f'<div class="ok">{ui.ic("circle-check")} ทายภาพที่กันไว้ถูกทุกภาพ</div>')
         if not parts:
@@ -950,8 +1012,8 @@ class App:
                 v = f'<div class="ptitle">AI ตอบ (my_decide)</div><div class="answer">{ans}</div><div class="bars">{bars}</div>'
             else:
                 v = '<span class="muted">วางชิ้นงานหน้ากล้อง</span>'
-            if v != self.result_box.value:
-                self.result_box.value = v
+            if v != self.result_html.value:
+                self.result_html.value = v
         # status bar
         if t.busy:
             state = ui.ic("loader-circle", "spin") + " " + html.escape(t.msg)
@@ -1194,7 +1256,12 @@ class App:
             r.add_class("row")
         self.cap_box = W.VBox([self.cap_row, row2, row3])
         self.cap_box.add_class("cap")
-        self.result_box = ui.html_box()
+        self.result_html = ui.html_box()
+        self.cam_switch = W.Checkbox(value=True, description="AI ดูตรงไหน (Grad-CAM)", indent=False, layout=W.Layout(width="auto"))
+        self.cam_switch.observe(lambda ch: setattr(self, "show_cam", bool(ch["new"])), "value")
+        cam_row = W.HBox([ui.html_box('<span class="lab">แสดง</span>'), self.cam_switch])
+        cam_row.add_class("row")
+        self.result_box = W.VBox([cam_row, self.result_html])
         self.result_box.add_class("cap")
         self.result_box.layout.display = "none"
         side = W.VBox([vbar, live, self.cap_box, self.result_box], layout=W.Layout(flex="1 1 0", height=f"{ui.EDITOR_H + 35}px"))
