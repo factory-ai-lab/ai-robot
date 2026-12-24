@@ -37,7 +37,7 @@
 ## ที่มาและสัญญาอนุญาต
 
 - หน้าจอและโค้ดกล้องดัดแปลงจากชุดเครื่องมือ SIITec Hackathon 2569
-- สไลด์ ใบรายงาน และโพสต์ Classroom ของ LAB6 อยู่ใน `lab6/materials/` ภาพบุคคลในสไลด์มาจาก Wikimedia Commons ที่มาและสัญญาอนุญาตอยู่ใน `lab6/materials/CREDITS.md`
+- สไลด์และโพสต์ Classroom ของ LAB6 อยู่ใน `lab6/materials/` ภาพบุคคลในสไลด์มาจาก Wikimedia Commons ที่มาและสัญญาอนุญาตอยู่ใน `lab6/materials/CREDITS.md`
 - ภาพและวิดีโอตัวอย่างของ LAB6: เฟรมจากคลิปบน Pexels ([Pexels License](https://www.pexels.com/license/)) รายชื่อคลิปอยู่ใน `lab6_sample/CREDITS.md` ใน `lab6/sample.zip`
 - โมเดลตั้งต้น MobileNetV3-Small จาก [torchvision](https://github.com/pytorch/vision) (BSD 3-Clause) น้ำหนักฝึกบน ImageNet
 - ไอคอน [Lucide](https://lucide.dev) (ISC) · ฟอนต์ Sarabun และ JetBrains Mono จาก Google Fonts (OFL)
