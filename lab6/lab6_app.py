@@ -121,7 +121,7 @@ AI ที่ตอบ <b>ถูก</b> แต่ดู <b>พื้นหลั�
 <li><b>ไม่แน่ใจก็บอก</b>: ใน <code>my_decide</code> ถ้าคะแนนสูงสุดต่ำกว่า 0.7 ให้ตอบ <code>"ไม่แน่ใจ"</code> ดูว่าช่วงไหนของวิดีโอที่ AI ไม่แน่ใจ</li></ol>
 <p>Run (Ctrl+Enter) = ใช้ script.py ใหม่กับภาพทันที (ไม่ต้องเทรนใหม่ ยกเว้นตัวเลขตั้งค่าการเทรนและ my_augment) · <code>print()</code> ได้ ผลขึ้นด้านล่าง</p>
 <h3>ส่งงาน</h3>
-<p>ใส่รหัสนักศึกษา กด <b>บันทึก</b> ได้ <code>lab6_รหัส.zip</code> (ภาพ, โค้ด, โมเดล) ใช้ต่อใน LAB7 · <b>เปิด</b> = ทำงานต่อจากไฟล์นี้</p>
+<p>ใส่รหัสนักศึกษา กด <b>บันทึก</b> ได้ <code>รหัส_LAB6.zip</code> (ภาพ, โค้ด, โมเดล) ใช้ต่อใน LAB7 · <b>เปิด</b> = ทำงานต่อจากไฟล์นี้</p>
 <p class="muted">Colab: เปิดด้วย Chrome หรือ Edge · ขอ GPU T4 ให้เอง (GPU เต็ม = กด Connect without GPU) · ภาพและวิดีโอตัวอย่าง: คลิปจาก Pexels (Pexels License)</p>
 </div>"""
 
@@ -1163,7 +1163,7 @@ class App:
         if not sid:
             self.file_msg.value = '<span class="err">ใส่รหัสนักศึกษาก่อน</span>'
             return
-        path = self.folder / f"lab6_{_safe(sid) or 'work'}.zip"
+        path = self.folder / f"{_safe(sid) or 'work'}_LAB6.zip"
         meta = {"lab": LAB, "sid": sid, "saved": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "history": self.trainer.history,
                 "test_acc": (self.trainer.result or {}).get("test_acc")}
