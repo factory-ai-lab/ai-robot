@@ -5,12 +5,12 @@
 เปิดลิงก์ของแลป → กด ▶ ที่เซลล์เดียวของ notebook → ได้หน้าจอแบบ editor: ซ้ายมีแท็บ **วิธีทำ** กับไฟล์ที่ต้องเขียน (`script.py`) · ขวาคือวิดีโอทดสอบ (หรือกล้อง ถ้ามี) · ล่างคือผล
 เขียน Python แล้วกด **Run** (Ctrl+Enter) ดูผลทันที
 
-| แลป | เรื่อง | เปิด |
-|---|---|---|
-| LAB6 | สอน AI ให้คัดแยกขยะรีไซเคิล: ขวด กระป๋อง กระดาษ (dataset · train/test · epoch กับ loss · augmentation) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/factory-ai-lab/ai-robot/blob/main/lab6/lab6.ipynb) |
-| LAB7 | Deep Classification | เร็ว ๆ นี้ |
-| LAB8 | Deep Detection | เร็ว ๆ นี้ |
-| LAB9 | นำโมเดล AI ไปใช้ร่วมกับ I/O | เร็ว ๆ นี้ |
+| แลป | เรื่อง | เปิด | สไลด์ |
+|---|---|---|---|
+| LAB6 | สอน AI ให้คัดแยกขยะรีไซเคิล: ขวด กระป๋อง กระดาษ (dataset · train/test · epoch กับ loss · augmentation) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/factory-ai-lab/ai-robot/blob/main/lab6/lab6.ipynb) | [PDF](lab6/materials/slides/LAB6_slides.pdf) · [PowerPoint](lab6/materials/slides/LAB6_slides.pptx) |
+| LAB7 | Deep Classification | เร็ว ๆ นี้ | |
+| LAB8 | Deep Detection | เร็ว ๆ นี้ | |
+| LAB9 | นำโมเดล AI ไปใช้ร่วมกับ I/O | เร็ว ๆ นี้ | |
 
 ## ก่อนเริ่ม
 
@@ -21,7 +21,7 @@
 
 ## ส่งงาน
 
-ใส่รหัสนักศึกษา กด **บันทึก** ได้ไฟล์ `labN_รหัส.zip` (โค้ด ภาพ และโมเดล) ส่งตามที่อาจารย์บอก ไฟล์ของ LAB6 ใช้ต่อใน LAB7 · ปุ่ม **เปิด** = ทำงานต่อจากไฟล์
+ใส่รหัสนักศึกษา กด **บันทึก** ได้ไฟล์ `รหัส_LABN.zip` เช่น `65010123_LAB6.zip` (โค้ด ภาพ และโมเดล) ส่งตามที่อาจารย์บอก ไฟล์ของ LAB6 ใช้ต่อใน LAB7 · ปุ่ม **เปิด** = ทำงานต่อจากไฟล์
 
 ## โครงของ repo
 
