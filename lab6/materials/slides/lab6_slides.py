@@ -58,10 +58,20 @@ def new_slide(dark=False, footer=True):
     return s
 
 
-def anim(s, shape, step):
+def anim(s, shape, step, out=None):
     if step:
-        ANIMS[s.slide_id].append((step, shape.shape_id))
+        ANIMS[s.slide_id].append((step, shape.shape_id, "in"))
+    if out:
+        ANIMS[s.slide_id].append((out, shape.shape_id, "out"))
     return shape
+
+
+def eq(s, name, x, y, k=3.2, step=None, out=None):
+    """A LaTeX equation picture (make_figures.py, 1500 dpi); k = how many times the 10 pt type size."""
+    from PIL import Image
+    w, h = Image.open(A / f"eq_{name}.png").size
+    p = s.shapes.add_picture(str(A / f"eq_{name}.png"), Inches(x), Inches(y), Inches(w / 1500 * k), Inches(h / 1500 * k))
+    return anim(s, p, step, out)
 
 
 def text(s, x, y, w, h, content, size=22, bold=False, color=INK, align=PP_ALIGN.LEFT,
@@ -264,6 +274,87 @@ notes(s, "Boole ทำให้ ‘เหตุผล’ กลายเป็�
          "ปี 1948 วางทฤษฎีสารสนเทศ ใช้หน่วย bit (คำนี้ John Tukey เป็นคนตั้ง) "
          "von Neumann วางสถาปัตยกรรมที่โปรแกรมกับข้อมูลอยู่ในหน่วยความจำเดียวกัน ตอนนี้เรามีคอมพิวเตอร์แล้ว คำถามถัดไปคือ มันคิดได้ไหม")
 
+# ====================================================================== 5b logic becomes circuits
+s = new_slide()
+title(s, "Boole + Shannon: ตรรกะกลายเป็นวงจร", "จริง = 1 เท็จ = 0 แล้วคิดเหตุผลด้วยเลข")
+head = ["A", "B", "A AND B", "A OR B"]
+rows = [(0, 0, 0, 0), (0, 1, 0, 1), (1, 0, 0, 1), (1, 1, 1, 1)]
+for j, hname in enumerate(head):
+    box(s, 0.8 + j * 1.35, 1.9, 1.3, 0.6, fill=DARK, shape=MSO_SHAPE.RECTANGLE, step=1)
+    text(s, 0.8 + j * 1.35, 1.9, 1.3, 0.6, hname, 22, bold=True, color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, step=1)
+    for i, r in enumerate(rows):
+        box(s, 0.8 + j * 1.35, 2.55 + i * 0.55, 1.3, 0.5, fill=TINT, shape=MSO_SHAPE.RECTANGLE, step=1)
+        text(s, 0.8 + j * 1.35, 2.55 + i * 0.55, 1.3, 0.5, str(r[j]), 24, bold=(j > 1), color=GOLD if (j > 1 and r[j]) else INK,
+             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, step=1)
+text(s, 0.8, 4.85, 5.4, 0.9, ["A AND B = A·B   ·   A OR B = A + B − A·B", "Boole 1854: เหตุผล = พีชคณิตของ 0 กับ 1"], 20, color=MUTED, step=1, spacing=2)
+
+
+def wire(x1, y1, x2, y2, step):
+    c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
+    c.line.color.rgb = INK
+    c.line.width = Pt(2.5)
+    anim(s, c, step)
+
+
+def switch(x, y, label, step):
+    box(s, x, y, 0.8, 0.55, fill=WHITE, line=INK, step=step)
+    text(s, x, y, 0.8, 0.55, label, 24, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, step=step)
+
+
+def lamp(x, y, step):
+    bubble(s, x, y, 0.7, "ไฟ", fill=AMBER, color=INK, size=18, step=step)
+
+
+# series: A then B
+wire(7.2, 2.45, 8.3, 2.45, 2); switch(8.3, 2.18, "A", 2); wire(9.1, 2.45, 9.7, 2.45, 2); switch(9.7, 2.18, "B", 2)
+wire(10.5, 2.45, 11.3, 2.45, 2); lamp(11.3, 2.1, 2)
+text(s, 7.2, 3.0, 5.5, 0.5, [[("ต่ออนุกรม", {"bold": True, "color": DARK}), (": ไฟติดเมื่อ A และ B ปิดทั้งคู่ = AND", {})]], 20, step=2)
+# parallel: A over B
+wire(7.2, 4.55, 8.0, 4.55, 3); wire(8.0, 4.1, 8.0, 5.0, 3); wire(8.0, 4.1, 8.5, 4.1, 3); wire(8.0, 5.0, 8.5, 5.0, 3)
+switch(8.5, 3.83, "A", 3); switch(8.5, 4.73, "B", 3)
+wire(9.3, 4.1, 9.8, 4.1, 3); wire(9.3, 5.0, 9.8, 5.0, 3); wire(9.8, 4.1, 9.8, 5.0, 3); wire(9.8, 4.55, 11.3, 4.55, 3); lamp(11.3, 4.2, 3)
+text(s, 7.2, 5.4, 5.5, 0.5, [[("ต่อขนาน", {"bold": True, "color": DARK}), (": ไฟติดเมื่อ A หรือ B ปิด = OR", {})]], 20, step=3)
+text(s, 7.2, 1.75, 5.5, 0.4, "Shannon 1937: สวิตช์ทำตรรกะของ Boole ได้", 20, bold=True, color=GOLD, step=2)
+eq(s, "binary", 0.8, 6.15, 2.4, step=4)
+text(s, 7.0, 6.08, 5.75, 0.6, "Leibniz: เลขทุกตัวเขียนด้วย 0 กับ 1 ได้ = สวิตช์ปิด/เปิด", 20, color=INK, step=4)
+notes(s, "ตารางซ้ายคือตารางความจริง ใส่ 1 = จริง 0 = เท็จ AND เป็นการคูณ OR เป็นการบวกที่ไม่ให้เกิน 1 "
+         "Shannon สังเกตว่าวงจรสวิตช์ทำแบบเดียวกัน: ต่ออนุกรม ไฟติดเมื่อปิดทั้งสองตัว (AND) ต่อขนาน ไฟติดเมื่อตัวไหนปิดก็ได้ (OR) "
+         "รวมกับเลขฐานสองของ Leibniz ทุกอย่างในคอมพิวเตอร์ก็กลายเป็นสวิตช์เปิดปิดนับพันล้านตัว "
+         "ชวนถาม: 13 ฐานสองคืออะไร แล้วเฉลยบรรทัดล่าง")
+
+# ====================================================================== 5c turing machine
+s = new_slide()
+title(s, "เครื่องจักรทัวริง (1936)", "เทปยาว · หัวอ่านทีละช่อง · ทำตามตารางกฎ แล้วเลื่อนไปช่องถัดไป")
+tape = ["", "1", "0", "1", "1", "", "", ""]
+flip = {"1": "0", "0": "1"}
+cx = lambda i: 1.3 + i * 1.3
+for i, v in enumerate(tape):
+    box(s, cx(i), 2.95, 1.2, 1.2, fill=WHITE, line=INK, shape=MSO_SHAPE.RECTANGLE)
+    text(s, cx(i), 2.95, 1.2, 1.2, v, 44, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+text(s, 0.5, 3.25, 0.7, 0.6, "…", 36, color=MUTED, align=PP_ALIGN.CENTER)
+text(s, 11.75, 3.25, 0.8, 0.6, "…", 36, color=MUTED, align=PP_ALIGN.CENTER)
+heads = []
+for i in range(1, 6):
+    h = s.shapes.add_shape(MSO_SHAPE.DOWN_ARROW, Inches(cx(i) + 0.3), Inches(2.0), Inches(0.6), Inches(0.8))
+    h.fill.solid(); h.fill.fore_color.rgb = GREEN; h.line.fill.background(); h.shadow.inherit = False
+    heads.append(h)
+for i, h in enumerate(heads):          # head i+1 is shown from click i (the first from the start) until click i+1
+    anim(s, h, i if i else None, out=i + 1 if i < 4 else None)
+for k in range(1, 5):
+    box(s, cx(k) + 0.04, 2.99, 1.12, 1.12, fill=RGBColor(0xFD, 0xE8, 0xD7), shape=MSO_SHAPE.RECTANGLE, step=k)
+    text(s, cx(k), 2.95, 1.2, 1.2, flip[tape[k]], 44, bold=True, color=GOLD, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, step=k)
+text(s, cx(5) - 0.4, 4.25, 2.0, 0.5, "ว่าง → หยุด", 24, bold=True, color=RED, align=PP_ALIGN.CENTER, step=5)
+box(s, 1.3, 4.95, 6.3, 1.75, fill=TINT)
+text(s, 1.55, 5.0, 5.9, 1.7, [[("ตารางกฎ", {"bold": True, "color": DARK})], "อ่าน 0 → เขียน 1 แล้วเลื่อนขวา", "อ่าน 1 → เขียน 0 แล้วเลื่อนขวา",
+                             "อ่านช่องว่าง → หยุด"], 20, spacing=1)
+box(s, 7.9, 4.95, 4.85, 1.75, fill=DARK, step=5)
+text(s, 8.15, 5.0, 4.4, 1.7, [[("กฎไม่กี่ข้อ ทำซ้ำเร็ว ๆ", {"bold": True, "color": AMBER})],
+                             "Turing พิสูจน์ว่าเครื่องง่าย ๆ แบบนี้ คำนวณได้ทุกอย่างที่คอมพิวเตอร์ทำได้"], 21, color=WHITE, step=5, spacing=4)
+notes(s, "เครื่องนี้ไม่ได้สร้างจริง เป็นเครื่องในกระดาษที่ Turing คิดเพื่อตอบว่า ‘การคำนวณ’ คืออะไร "
+         "ตัวอย่างนี้กลับบิต: กดคลิกทีละครั้ง หัวอ่านเขียนเลขใหม่แล้วเลื่อน จนเจอช่องว่างก็หยุด "
+         "เปลี่ยนตารางกฎ ก็ได้โปรแกรมใหม่ เครื่องที่อ่านตารางกฎจากเทปเองได้ (universal machine) คือความคิดของคอมพิวเตอร์ที่เก็บโปรแกรมไว้ในหน่วยความจำ "
+         "ซึ่ง von Neumann เอาไปสร้างจริง")
+
 # ====================================================================== 6 can machines think
 s = new_slide(dark=True)
 text(s, 0.8, 0.9, 9.0, 0.6, "1950 · Alan Turing", 28, color=LIME)
@@ -292,6 +383,7 @@ for i in range(3):
 bubble(s, 4.6, 3.05, 1.4, "Σ", fill=DARK, size=40, step=2)
 text(s, 4.6, 4.5, 1.4, 0.5, "รวม", 22, bold=True, color=DARK, align=PP_ALIGN.CENTER, step=2)
 arrow(s, 6.0, 3.75, 6.9, 3.75, step=2)
+eq(s, "neuron", 4.4, 5.0, 2.3, step=2)
 box(s, 6.9, 3.0, 2.5, 1.5, fill=GREEN, step=2)
 text(s, 6.9, 3.0, 2.5, 1.5, [[("เกินเกณฑ์?", {"size": 22})], [("→ ตอบ", {"size": 28, "bold": True})]], 24, color=WHITE,
      align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, step=2)
@@ -300,8 +392,9 @@ box(s, 9.8, 1.75, 2.95, 4.9, fill=TINT, step=3)
 pic(s, W / "rosenblatt.jpg", 9.95, 1.9, 1.15, 1.15, step=3)
 text(s, 11.15, 1.95, 1.55, 1.1, ["Frank", "Rosenblatt"], 20, bold=True, color=DARK, step=3)
 text(s, 10.0, 3.2, 2.6, 0.6, "ตอบผิด?", 28, bold=True, color=RED, step=3)
-text(s, 10.0, 3.8, 2.6, 2.8, ["ปรับ w นิดหนึ่ง ให้คราวหน้าตอบใกล้ขึ้น", "ทำซ้ำกับตัวอย่างนับร้อย", "w ที่ได้ คือสิ่งที่เครื่อง ‘เรียนรู้’"],
-     21, color=INK, step=3, spacing=8)
+eq(s, "rule", 10.0, 3.85, 1.95, step=3)
+text(s, 10.0, 4.4, 2.6, 2.2, ["t = คำตอบที่ถูก · η = ก้าวเล็ก ๆ", "ทำซ้ำกับตัวอย่างนับร้อย", "w ที่ได้ คือสิ่งที่เครื่อง ‘เรียนรู้’"],
+     19, color=INK, step=3, spacing=6)
 notes(s, "McCulloch (นักประสาทวิทยา) กับ Pitts (นักตรรกะวัย 20) เสนอว่าเซลล์ประสาทคือ รวมสัญญาณขาเข้า ถ้าเกินเกณฑ์ก็ส่งต่อ "
          "Rosenblatt สร้าง Mark I Perceptron ที่มีกล้อง 20x20 จุด ต่อสายกับตัวต้านทานปรับค่าได้ด้วยมอเตอร์ "
          "มันเรียนแยกรูปร่างง่าย ๆ ได้เองจากตัวอย่าง ด้วยกฎ: ตอบผิดเมื่อไรก็ขยับ w เข้าหาคำตอบที่ถูก "
@@ -327,6 +420,91 @@ notes(s, "หนังสือ Perceptrons (1969) ชี้ว่าชั้�
          "ทางออกคือหลายชั้น แต่ต้องรู้ว่า w ในชั้นลึก ๆ ควรขยับไปทางไหน backpropagation ใช้กฎลูกโซ่ของแคลคูลัสตอบคำถามนั้น "
          "LeCun เอาความคิดว่า ‘ภาพมีลวดลายเล็ก ๆ ซ้ำกันทั้งภาพ’ มาทำ convolution ต่อมาธนาคารในอเมริกาใช้อ่านเช็ค "
          "ทุกวันนี้โมเดลภาพเกือบทั้งหมดยังใช้แนวนี้ รวมถึง MobileNetV3 ที่เราจะใช้วันนี้")
+
+# ====================================================================== 8b xor and backprop
+s = new_slide()
+title(s, "ทำไมต้องหลายชั้น: XOR กับ backpropagation")
+box(s, 0.9, 1.85, 3.7, 3.7, fill=WHITE, step=1)
+pts = [(0, 0, 0), (1, 1, 0), (0, 1, 1), (1, 0, 1)]
+for a, b, v in pts:
+    bubble(s, 1.25 + a * 2.4, 4.6 - b * 2.4, 0.65, str(v), fill=GREEN if v else MUTED, size=22, step=1)
+text(s, 0.9, 5.55, 3.7, 0.4, "x₁ →", 18, color=MUTED, align=PP_ALIGN.RIGHT, step=1)
+text(s, 0.35, 1.9, 0.55, 0.4, "x₂ ↑", 18, color=MUTED, step=1)
+text(s, 0.6, 5.95, 5.0, 0.45, "XOR: ตอบ 1 เมื่อ x₁ กับ x₂ ไม่เหมือนกัน", 20, step=1)
+c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(0.9), Inches(4.0), Inches(3.4), Inches(5.55))
+c.line.color.rgb = RED; c.line.width = Pt(3); c.line.dash_style = 4
+anim(s, c, 2)
+text(s, 0.6, 6.35, 5.3, 0.45, "เส้นตรงเส้นเดียว แยกส้มออกจากเทาไม่ได้", 20, bold=True, color=RED, step=2)
+L = {"x₁": (6.2, 2.0), "x₂": (6.2, 3.9), "h₁": (8.6, 2.0), "h₂": (8.6, 3.9), "y": (11.0, 2.95)}
+for k, (x, y) in L.items():
+    bubble(s, x, y, 0.85, k, fill=BOTTLE if k[0] == "x" else (DARK if k[0] == "h" else GREEN), size=24, step=3)
+d = 0.425
+for a in ("x₁", "x₂"):
+    for b in ("h₁", "h₂"):
+        (x1, y1), (x2, y2) = L[a], L[b]
+        arrow(s, x1 + 0.85, y1 + d, x2, y2 + d, step=3)
+for a in ("h₁", "h₂"):
+    (x1, y1), (x2, y2) = L[a], L["y"]
+    arrow(s, x1 + 0.85, y1 + d, x2, y2 + d, step=3)
+for a, b in (("y", "h₁"), ("y", "h₂"), ("h₁", "x₁"), ("h₂", "x₂"), ("h₁", "x₂"), ("h₂", "x₁")):
+    (x1, y1), (x2, y2) = L[a], L[b]
+    arrow(s, x1, y1 + d + 0.22, x2 + 0.85, y2 + d + 0.22, color=RED, step=4, width=2)
+text(s, 6.0, 1.45, 6.0, 0.45, "ซ่อนชั้นกลางไว้ แล้ว XOR ก็ทำได้", 20, bold=True, color=DARK, step=3)
+eq(s, "chain", 6.3, 5.05, 2.5, step=4)
+text(s, 9.0, 5.15, 3.75, 1.4, [[("ความผิด L ไหลย้อนกลับ", {"bold": True, "color": RED})], "กฎลูกโซ่บอกว่า w ทุกชั้นควรขยับไปทางไหน"],
+     20, step=4, spacing=2)
+notes(s, "จุดสีส้มคือคำตอบ 1 สีเทาคือ 0 ลองหาเส้นตรงเส้นเดียวที่แยกสองสี จะหาไม่ได้ นี่คือที่ Minsky กับ Papert ชี้ "
+         "ถ้ามีชั้นกลาง (hidden) ชั้นแรกตัดสองเส้น ชั้นถัดไปรวมผล ก็แยกได้ "
+         "ปัญหาคือสอนชั้นกลางอย่างไร คำตอบคือ backpropagation: คำนวณ loss ที่ปลาย แล้วใช้กฎลูกโซ่ของแคลคูลัส "
+         "ส่งอนุพันธ์ย้อนกลับทีละชั้น (ลูกศรแดง) ได้ว่า w แต่ละตัวทำให้ loss เพิ่มหรือลด PyTorch ทำส่วนนี้ให้อัตโนมัติ")
+
+# ====================================================================== 8c convolution
+s = new_slide()
+title(s, "Convolution: ตัวกรองเล็ก ๆ ส่องไปทั่วภาพ", "LeCun 1989 · ตัวกรอง 3×3 วางทับภาพ คูณทีละช่องแล้วรวม จากนั้นเลื่อนไปทีละช่อง")
+img = [[0, 0, 0, 9, 9, 9] for _ in range(6)]
+ker = [[-1, 0, 1] for _ in range(3)]
+out = [[sum(ker[m][n] * img[i + m][j + n] for m in range(3) for n in range(3)) for j in range(4)] for i in range(4)]
+CS = 0.5
+text(s, 0.6, 1.75, 3.0, 0.4, "ภาพ x (ความสว่าง)", 18, bold=True, color=DARK)
+for i in range(6):
+    for j in range(6):
+        v = img[i][j]
+        box(s, 0.6 + j * CS, 2.2 + i * CS, CS, CS, fill=RGBColor(0x3A, 0x3F, 0x46) if v == 0 else RGBColor(0xE9, 0xEB, 0xEE),
+            line=LINE, shape=MSO_SHAPE.RECTANGLE)
+        text(s, 0.6 + j * CS, 2.2 + i * CS, CS, CS, str(v), 18, color=WHITE if v == 0 else INK, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+text(s, 3.65, 3.3, 0.6, 0.7, "×", 36, bold=True, color=MUTED, align=PP_ALIGN.CENTER)
+text(s, 4.3, 2.5, 2.0, 0.4, "ตัวกรอง k", 18, bold=True, color=DARK)
+for m in range(3):
+    for n in range(3):
+        box(s, 4.3 + n * CS, 2.95 + m * CS, CS, CS, fill=RGBColor(0xFD, 0xE8, 0xD7), line=GREEN, shape=MSO_SHAPE.RECTANGLE)
+        text(s, 4.3 + n * CS, 2.95 + m * CS, CS, CS, str(ker[m][n]), 18, bold=True, color=GOLD, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+text(s, 5.95, 3.3, 0.6, 0.7, "=", 36, bold=True, color=MUTED, align=PP_ALIGN.CENTER)
+text(s, 6.6, 2.25, 2.4, 0.4, "ผลลัพธ์ o", 18, bold=True, color=DARK)
+order = [(0, 0), (0, 1), (0, 2)]
+for i in range(4):
+    for j in range(4):
+        box(s, 6.6 + j * CS, 2.7 + i * CS, CS, CS, fill=TINT, shape=MSO_SHAPE.RECTANGLE)
+        st = order.index((i, j)) + 1 if (i, j) in order else 4
+        text(s, 6.6 + j * CS, 2.7 + i * CS, CS, CS, str(out[i][j]), 17, bold=True, color=GOLD if out[i][j] else MUTED,
+             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, step=st)
+for k, (i, j) in enumerate(order):
+    for x, y, sz in ((0.6 + j * CS, 2.2 + i * CS, 3 * CS), (6.6 + j * CS, 2.7 + i * CS, CS)):
+        w = box(s, x, y, sz, sz, fill=None, line=GREEN, shape=MSO_SHAPE.RECTANGLE)
+        w.line.width = Pt(4.5)
+        anim(s, w, k + 1, out=k + 2)
+eq(s, "conv", 9.35, 1.8, 1.75, step=1)
+text(s, 9.35, 2.85, 3.4, 0.75, "ช่องแรก: (0·−1 + 0·0 + 0·1) × 3 แถว = 0", 19, step=1)
+text(s, 9.35, 3.6, 3.4, 0.75, "เลื่อนหนึ่งช่อง: (0·−1 + 0·0 + 9·1) × 3 = 27", 19, step=2)
+text(s, 9.35, 4.35, 3.4, 0.75, "ครบทุกช่อง: 27 อยู่ตรงรอยต่อมืดกับสว่าง", 19, bold=True, color=GOLD, step=4)
+box(s, 0.6, 5.55, 12.15, 1.15, fill=DARK, step=5)
+text(s, 0.9, 5.55, 11.6, 1.15, [[("ตัวกรองนี้ ‘เจอขอบแนวตั้ง’", {"bold": True, "color": AMBER}),
+                                ("   ·   ค่าใน k ก็คือ w ที่ AI เรียนเอง   ·   MobileNetV3 มีตัวกรองแบบนี้นับพันตัว", {})]],
+     22, color=WHITE, anchor=MSO_ANCHOR.MIDDLE, step=5)
+notes(s, "ภาพซ้ายคือภาพขนาด 6x6 ช่อง ครึ่งซ้ายมืด (0) ครึ่งขวาสว่าง (9) "
+         "ตัวกรองวางทับ 3x3 ช่อง คูณเลขที่ตรงกันแล้วบวกทั้งหมด ได้ตัวเลขหนึ่งตัว จากนั้นเลื่อนไปทีละช่อง (คลิกดูทีละตำแหน่ง) "
+         "ตรงที่ภาพเรียบ ผลเป็น 0 ตรงรอยต่อมืดกับสว่าง ผลเป็น 27 แปลว่าตัวกรองนี้ ‘หาขอบแนวตั้ง’ "
+         "ในโครงข่ายจริง เราไม่ได้ตั้งค่าตัวกรองเอง ค่าใน k คือ w ที่ backpropagation ปรับให้ "
+         "LeCun ใช้ความคิดนี้อ่านรหัสไปรษณีย์ เพราะลวดลายเดียวกันอยู่ตรงไหนของภาพก็หาเจอด้วยตัวกรองเดียวกัน")
 
 # ====================================================================== 9 2012
 s = new_slide()
@@ -492,6 +670,41 @@ text(s, 0.9, 5.85, 11.6, 0.85, [[("train สูง แต่ test ต่ำ = ",
 notes(s, "เปรียบกับนักศึกษาที่ท่องเฉลยข้อสอบเก่า ทำการบ้านได้ 100% แต่เจอข้อใหม่ทำไม่ได้ "
          "ในแลป TEST_SPLIT = 0.2 แบ่งทุกคลาสเท่ากัน คลาสละ 12 ภาพ")
 
+# ====================================================================== 16b inside mobilenetv3
+s = new_slide()
+title(s, "ข้างใน MobileNetV3: ภาพ → ลวดลาย → คำตอบ",
+      "ภาพจาก dataset ผ่านโมเดลตั้งต้น (ImageNet) · แต่ละช่องเล็กคือสิ่งที่ตัวกรองหนึ่งตัว ‘เห็น’")
+pic(s, A / "fm_input.jpg", 0.6, 2.0, 1.75, 1.75, step=1)
+text(s, 0.5, 3.85, 1.95, 0.8, ["ภาพเข้า", "224×224 ×3 สี"], 18, color=INK, align=PP_ALIGN.CENTER, step=1)
+stages = [("l0", "ชั้นแรก", "112×112 ×16", "เส้นขอบ สี", 0.25, 1.6), ("l3", "ชั้นที่ 3", "28×28 ×24", "ลวดลาย", 0.5, 1.0),
+          ("l12", "ชั้นสุดท้าย", "7×7 ×576", "ชิ้นส่วนของวัตถุ", 1.0, 0.45)]
+for k, (tag, name, size, what, sw, sh) in enumerate(stages):
+    x0 = 2.75 + k * 2.2
+    st = k + 2
+    arrow(s, x0 - 0.3, 2.85, x0 - 0.05, 2.85, step=st, width=3)
+    for j in range(3):
+        box(s, x0 + 1.0 - sw / 2 + j * 0.12, 2.85 - sh / 2 - j * 0.12, sw, sh, fill=[BOTTLE, CAN, GREEN][k], line=WHITE,
+            shape=MSO_SHAPE.RECTANGLE, step=st)
+    text(s, x0, 3.75, 2.0, 0.85, [[(name + " ", {"bold": True, "color": DARK}), (size, {"color": MUTED})], what], 18,
+         align=PP_ALIGN.CENTER, step=st)
+    for j in range(4):
+        pic(s, A / f"fm_{tag}_{j}.jpg", x0 + 0.12 + (j % 2) * 0.9, 4.65 + (j // 2) * 0.9, 0.86, 0.86, step=st)
+arrow(s, 9.15, 2.85, 9.45, 2.85, step=5, width=3)
+box(s, 9.45, 2.15, 1.55, 1.4, fill=DARK, step=5)
+text(s, 9.45, 2.15, 1.55, 1.4, ["เฉลี่ยแต่ละแผนที่", "→ 576 ตัวเลข"], 16, color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, step=5)
+for j, (k, col) in enumerate((("bottle", BOTTLE), ("can", CAN), ("paper", PAPER))):
+    arrow(s, 11.0, 2.85, 11.6, 2.25 + j * 0.8 - 0.2 + 0.2, step=5, width=2)
+    box(s, 11.6, 1.9 + j * 0.8, 1.15, 0.65, fill=col, step=5)
+    text(s, 11.6, 1.9 + j * 0.8, 1.15, 0.65, k, 18, bold=True, color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, step=5)
+box(s, 9.45, 4.3, 3.3, 2.4, fill=TINT, step=5)
+text(s, 9.65, 4.35, 2.95, 2.3, [[("ชั้นตอบ 3 คลาส", {"bold": True, "color": GOLD})], "เป็นของใหม่ที่เราใส่แทน 1,000 คลาสของ ImageNet",
+                               "ทั้งโมเดลมี w ราว 1.5 ล้านตัว"], 18, step=5, spacing=4)
+notes(s, "ภาพทุกช่องนี้คำนวณจริงจากภาพกระป๋องใน dataset ด้วย MobileNetV3 ที่เรียน ImageNet มาแล้ว (ก่อนเทรนกับข้อมูลเรา) "
+         "ชั้นแรกภาพยังใหญ่ 112x112 ตัวกรองแต่ละตัวเห็นขอบและสี ชั้นกลางเล็กลงแต่มีหลายช่องขึ้น เห็นลวดลาย "
+         "ชั้นสุดท้ายเหลือ 7x7 แต่มี 576 แผนที่ แต่ละแผนที่สว่างตรงที่เจอ ‘ชิ้นส่วน’ บางอย่าง "
+         "สุดท้ายเฉลี่ยแต่ละแผนที่เป็นตัวเลข 576 ตัว แล้วชั้น Linear เปลี่ยนเป็นคะแนน 3 คลาส ชั้นนี้คือส่วนที่เราเปลี่ยน (transfer learning) "
+         "แผนที่ 7x7 ชุดนี้ คือสิ่งที่ Grad-CAM เอาไปใช้ภายหลัง")
+
 # ====================================================================== 17 the loop
 s = new_slide()
 title(s, "AI เรียนอย่างไร: ทาย → เทียบ → ปรับ", "เริ่มจาก MobileNetV3 ที่เรียน ImageNet มาแล้ว เราสอนต่อให้รู้จัก 3 คลาส (transfer learning)")
@@ -513,6 +726,49 @@ notes(s, "MobileNetV3 ที่เราใช้เคยเรียนภา�
          "เราเปลี่ยนชั้นสุดท้ายให้ตอบ 3 คลาส แล้วสอนต่อ เรียกว่า transfer learning นี่คือเหตุผลที่ 144 ภาพก็พอ "
          "loss คือตัวเลขบอกว่าทายผิดมากแค่ไหน ถ้ามั่นใจว่าเป็นของที่ถูกก็ loss ต่ำ ถ้ามั่นใจผิดทาง loss สูงมาก "
          "การปรับคือ backpropagation ที่เราเล่าเมื่อกี้ PyTorch คำนวณให้เอง")
+
+# ====================================================================== 17b softmax and loss
+s = new_slide()
+title(s, "คะแนน → ความน่าจะเป็น → loss", "ตัวอย่าง: ภาพขวดหนึ่งใบ AI ให้คะแนนออกมา 3 ตัว")
+zs = [("bottle", 2.0, 0.786, BOTTLE), ("can", 0.5, 0.175, CAN), ("paper", -1.0, 0.039, PAPER)]
+for i, (k, z, p, col) in enumerate(zs):
+    y = 1.95 + i * 0.7
+    box(s, 0.6, y, 1.3, 0.55, fill=col, step=1)
+    text(s, 0.6, y, 1.3, 0.55, k, 20, bold=True, color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, step=1)
+    text(s, 2.0, y, 1.6, 0.55, f"z{'₁₂₃'[i]} = {z:+.1f}", 22, anchor=MSO_ANCHOR.MIDDLE, step=1)
+    box(s, 3.7, y + 0.08, max(0.08, p * 2.6), 0.4, fill=col, shape=MSO_SHAPE.RECTANGLE, step=2)
+    text(s, 3.8 + max(0.08, p * 2.6), y, 1.2, 0.55, f"{p * 100:.1f}%", 22, bold=True, color=DARK, anchor=MSO_ANCHOR.MIDDLE, step=2)
+eq(s, "softmax", 0.7, 4.15, 2.7, step=2)
+text(s, 4.3, 4.25, 2.6, 1.2, "softmax: ยกกำลัง e ให้เป็นบวก แล้วหารผลรวม รวมกันได้ 100%", 18, color=MUTED, step=2)
+eq(s, "ce", 7.3, 1.9, 2.6, step=3)
+pic(s, A / "neglog.png", 7.1, 2.55, None, 2.75, step=3)
+text(s, 10.75, 2.6, 2.0, 1.2, [[("ตอบจริง bottle", {"bold": True, "color": OKGREEN})], "p = 0.786", "L = 0.24"], 19, step=4)
+text(s, 10.75, 3.95, 2.0, 1.2, [[("ถ้าจริงคือ can", {"bold": True, "color": RED})], "p = 0.175", "L = 1.74"], 19, step=4)
+box(s, 0.6, 5.65, 12.15, 1.0, fill=DARK, step=4)
+text(s, 0.9, 5.65, 11.6, 1.0, [[("มั่นใจถูก → loss ใกล้ 0   ·   มั่นใจผิด → loss พุ่ง   ·   ", {}), ("เทรน = ปรับ w ให้ loss เฉลี่ยของทุกภาพลดลง", {"bold": True, "color": AMBER})]],
+     22, color=WHITE, anchor=MSO_ANCHOR.MIDDLE, step=4)
+notes(s, "ชั้นสุดท้ายให้ตัวเลขดิบ 3 ตัว (z) ซึ่งติดลบได้ softmax เปลี่ยนเป็นความน่าจะเป็น: e ยกกำลัง z ทุกตัวให้เป็นบวก แล้วหารด้วยผลรวม "
+         "ตัวอย่างนี้ e^2 = 7.39, e^0.5 = 1.65, e^-1 = 0.37 รวม 9.41 ได้ 78.6%, 17.5%, 3.9% "
+         "loss แบบ cross-entropy ดูแค่ความน่าจะเป็นของคำตอบที่ถูก: L = −log p ถ้า p = 1 loss = 0 ถ้า p เข้าใกล้ 0 loss พุ่งขึ้น "
+         "ภาพนี้คำตอบจริงคือ bottle loss = 0.24 ถ้าคำตอบจริงคือ can loss = 1.74 "
+         "ตัวเลข loss ในกราฟตอนเทรนคือค่าเฉลี่ยของ L ทุกภาพ")
+
+# ====================================================================== 17c gradient descent
+s = new_slide()
+title(s, "ปรับ w อย่างไร: เดินลงเขา", "∂L/∂w คือความชันของ loss ตรงที่ยืนอยู่ · η (learning rate) คือก้าวยาวแค่ไหน")
+eq(s, "gd", 5.25, 1.75, 2.7, step=1)
+caps = [("small", "η เล็กไป: 14 ก้าวยังไม่ถึงก้น", MUTED), ("good", "η พอดี: ถึงก้นเขาในไม่กี่ก้าว", OKGREEN),
+        ("big", "η ใหญ่ไป: กระโดดข้ามไปมา", RED)]
+for i, (k, cap, col) in enumerate(caps):
+    x = 0.7 + i * 4.2
+    pic(s, A / f"gd_{k}.png", x + 0.2, 2.75, None, 2.65, step=i + 2)
+    text(s, x, 5.45, 3.9, 0.5, cap, 22, bold=True, color=col, align=PP_ALIGN.CENTER, step=i + 2)
+text(s, 0.6, 6.1, 12.15, 0.5, "จุดดำ = w ตอนเริ่ม · ดาว = w ที่ loss ต่ำสุด · หน้าถัดไปคือกราฟ loss จากการเทรนจริงทั้ง 3 แบบ", 20,
+     color=MUTED, align=PP_ALIGN.CENTER, step=4)
+notes(s, "สมมติว่ามี w ตัวเดียว loss เป็นรูปถ้วย เราอยากไปก้นถ้วย อนุพันธ์ ∂L/∂w บอกความชัน ถ้าชันขึ้นทางขวา ให้ถอยไปทางซ้าย "
+         "จึงลบด้วย η คูณความชัน "
+         "η เล็กไปเดินช้า เทรน 10 epoch ยังไม่ถึง η ใหญ่ไปก้าวข้ามก้นถ้วยไปอีกฝั่ง แกว่งไปมา หรือแย่กว่านั้นคือกระเด็นออกไป "
+         "ในโมเดลจริงมี w 1.5 ล้านตัว ถ้วยจึงอยู่ในมิติ 1.5 ล้านมิติ แต่หลักการเดียวกัน (Adam ที่เราใช้ เป็นการเดินลงเขาที่ปรับก้าวเองบางส่วน)")
 
 # ====================================================================== 18 loss chart
 loss = json.loads((A / "loss.json").read_text())
@@ -617,6 +873,36 @@ notes(s, "Grad-CAM (Selvaraju และคณะ, 2017) ใช้ gradient ต�
          "ภาพทั้งหมดนี้มาจากการเทรนจริงหนึ่งครั้ง ของนักศึกษาจะไม่เหมือนนี้ทุกจุด "
          "วินาที 25 เป็นกล่องลัง AI ตอบ paper ซึ่งพอรับได้ แต่ dataset ไม่มีกล่องเลย AI จึงต้องเดา")
 
+# ====================================================================== 21b how grad-cam computes
+s = new_slide()
+title(s, "Grad-CAM คำนวณอย่างไร", "ใช้ gradient ตัวเดียวกับตอนเทรน แต่เอามาชั่งน้ำหนักแผนที่ 7×7 ของชั้นสุดท้าย")
+pic(s, A / "cam_12s_in.jpg", 0.6, 2.0, 1.75, 1.75, step=1)
+text(s, 0.6, 3.8, 1.75, 0.45, "ภาพเข้า", 18, color=MUTED, align=PP_ALIGN.CENTER, step=1)
+for j in range(4):
+    x = 2.85 + j * 1.6
+    pic(s, A / f"fmc_l12_{j}.jpg", x, 2.0, 1.4, 1.4, step=1)
+    text(s, x, 3.45, 1.4, 0.45, [[(f"แผนที่ {j + 1}", {"bold": True}), (f" × α{'₁₂₃₄'[j]}", {"color": GOLD, "bold": True})]], 20,
+         align=PP_ALIGN.CENTER, step=1)
+    if j:
+        text(s, x - 0.25, 2.45, 0.25, 0.5, "+", 24, bold=True, color=MUTED, align=PP_ALIGN.CENTER, step=1)
+text(s, 9.25, 2.4, 1.2, 0.6, "+ …", 28, bold=True, color=MUTED, step=1)
+text(s, 9.1, 3.45, 1.5, 0.45, "576 แผนที่", 18, color=MUTED, step=1)
+arrow(s, 10.35, 2.7, 10.85, 2.7, step=3, width=3)
+pic(s, A / "cam_12s_heat.jpg", 10.95, 2.0, 1.75, 1.75, step=3)
+text(s, 10.95, 3.8, 1.75, 0.45, "Grad-CAM", 18, bold=True, color=DARK, align=PP_ALIGN.CENTER, step=3)
+box(s, 0.6, 4.45, 5.9, 2.2, fill=TINT, step=2)
+eq(s, "alpha", 0.8, 4.7, 2.3, step=2)
+text(s, 3.9, 4.6, 2.5, 2.0, [[("α คือน้ำหนัก", {"bold": True, "color": GOLD})], "แผนที่ k ดันคะแนนของคำตอบ c ขึ้นมากแค่ไหน (เฉลี่ยทั้ง 7×7 ช่อง)"], 19,
+     step=2, spacing=2)
+box(s, 6.85, 4.45, 5.9, 2.2, fill=TINT, step=3)
+eq(s, "cam", 7.1, 4.6, 2.3, step=3)
+text(s, 7.1, 5.65, 5.5, 1.0, "รวมแผนที่แบบถ่วงน้ำหนัก เก็บเฉพาะส่วนที่เป็นบวก แล้วขยาย 7×7 ทับภาพ", 19, step=3)
+notes(s, "ชั้นสุดท้ายของ MobileNetV3 มีแผนที่ 7x7 ทั้งหมด 576 แผนที่ (หน้า ‘ข้างใน MobileNetV3’) "
+         "Grad-CAM ถามว่า ถ้าแผนที่ k สว่างขึ้นนิดหนึ่ง คะแนนของคำตอบ c จะเพิ่มเท่าไร นั่นคือ gradient ∂y/∂A "
+         "เฉลี่ยทั้ง 7x7 ช่องได้น้ำหนัก α ของแผนที่นั้น แล้วรวมแผนที่ทั้งหมดแบบถ่วงน้ำหนัก ตัดส่วนที่ติดลบทิ้ง (ReLU) "
+         "ได้แผนที่ 7x7 หนึ่งแผ่น ขยายทับภาพเป็นสีแดง-น้ำเงิน "
+         "แผนที่ 4 ภาพตรงกลางเป็นตัวอย่างจริงจากภาพนี้ (โมเดลตั้งต้น) ส่วนภาพขวาสุดมาจากโมเดลที่เทรนแล้ว")
+
 # ====================================================================== 22 right answer, wrong place
 s = new_slide()
 title(s, "ตอบได้ ไม่ได้แปลว่าดูถูกที่", "วินาที 8 ของวิดีโอ")
@@ -697,14 +983,25 @@ text(s, 0.6, 6.35, 12.1, 0.6, "ภาพบุคคลและเครื่�
 
 # ====================================================================== animations
 def timing_xml(steps):
-    """steps: {n: [spid, ...]} -> a <p:timing> where click n fades in its shapes together."""
+    """steps: {n: [(spid, kind), ...]} -> a <p:timing> where click n fades its shapes in (or out) together."""
     ids = iter(range(3, 10000))
     clicks = []
     for n in sorted(steps):
         effects = []
-        for j, spid in enumerate(steps[n]):
+        for j, (spid, kind) in enumerate(steps[n]):
             a, b, c = next(ids), next(ids), next(ids)
             node = "clickEffect" if j == 0 else "withEffect"
+            if kind == "out":
+                effects.append(
+                    f'<p:par><p:cTn id="{a}" presetID="10" presetClass="exit" presetSubtype="0" fill="hold" grpId="1" nodeType="{node}">'
+                    f'<p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
+                    f'<p:animEffect transition="out" filter="fade"><p:cBhvr><p:cTn id="{b}" dur="300"/>'
+                    f'<p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr></p:animEffect>'
+                    f'<p:set><p:cBhvr><p:cTn id="{c}" dur="1" fill="hold"><p:stCondLst><p:cond delay="299"/></p:stCondLst></p:cTn>'
+                    f'<p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst>'
+                    f'</p:cBhvr><p:to><p:strVal val="hidden"/></p:to></p:set>'
+                    f'</p:childTnLst></p:cTn></p:par>')
+                continue
             effects.append(
                 f'<p:par><p:cTn id="{a}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="{node}">'
                 f'<p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
@@ -735,8 +1032,8 @@ for sl in prs.slides:
     el.append(etree.fromstring(TRANSITION))
     if lst:
         steps = {}
-        for n, spid in lst:
-            steps.setdefault(n, []).append(spid)
+        for n, spid, kind in lst:
+            steps.setdefault(n, []).append((spid, kind))
         el.append(etree.fromstring(timing_xml(steps)))
         total += len(steps)
 
