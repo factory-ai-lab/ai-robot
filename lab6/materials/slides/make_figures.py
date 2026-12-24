@@ -133,5 +133,4 @@ if __name__ == "__main__":
     descent("good", 0.25, 8)
     descent("big", 0.93, 9)
     feature_maps()
-    feature_maps("cam_12s_in.jpg", "fmc", (("l12", 12),), save_input=False)   # the Grad-CAM slide's picture
     print("done")
