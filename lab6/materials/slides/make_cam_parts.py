@@ -1,7 +1,7 @@
 """Pictures for the slide "how Grad-CAM computes", all from ONE trained model (the lab's own training,
 LEARNING_RATE 0.001, 10 epochs) on the 12 s frame of the test video: the frame, the four maps of the last
 layer that add the most to the answer, their weights alpha, and the Grad-CAM the same numbers give.
-Usage: python make_cam_parts.py <empty work folder> assets/ [seed] (exits if the model answers the frame wrong) -> camx_in.jpg camx_map_<i>.jpg camx_heat.jpg camx.json"""
+Usage: python make_cam_parts.py <empty work folder> assets/ [seed] (exits if the model answers the frame wrong) -> camx_in.jpg camx_map_<i>.jpg camx_heat.jpg camx_<t>s_in/heat.jpg camx.json"""
 from pathlib import Path
 import sys, time, os, json
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -51,5 +51,14 @@ p = torch.softmax(logits, 1)[0].detach().cpu().numpy()
 info = {"seed": seed, "answer": tr.classes[k], "p": float(p[k]), "test_acc": app.trainer.result["test_acc"],
         "channels": [int(c) for c in top], "alpha": [float(alpha[c]) for c in top],
         "share_top4": float(contrib[top].sum() / contrib[contrib > 0].sum()), "positive_maps": int((contrib > 0).sum())}
+# slide "AI looks where": the same model on more frames of the video
+info["frames"] = {}
+for t in (2, 8, 12, 25, 31):
+    cap.set(1, t * 15); ok, f2 = cap.read()
+    im = np.asarray(app.fns["my_preprocess"](cv2.cvtColor(f2, cv2.COLOR_BGR2RGB)))
+    h, kt = tr.cam(im)
+    cv2.imwrite(os.path.join(out, f"camx_{t}s_in.jpg"), cv2.cvtColor(cv2.resize(im, (360, 360)), cv2.COLOR_RGB2BGR))
+    cv2.imwrite(os.path.join(out, f"camx_{t}s_heat.jpg"), cv2.cvtColor(cv2.resize(L.heat_overlay(im, h), (360, 360)), cv2.COLOR_RGB2BGR))
+    info["frames"][str(t)] = tr.classes[kt]
 json.dump(info, open(os.path.join(out, "camx.json"), "w"), indent=1)
 print(info)
